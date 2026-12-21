@@ -1,0 +1,265 @@
+{
+  "problem": "PC-008939",
+  "problem_number": 8939,
+  "title": "Certified LGW/RG obstructions, (2+epsilon)D Pade-Borel verification, conditional scaling predictions, and 15,360-run lattice-MC audit for three-flavor QCD chiral criticality (partial result)",
+  "claim_type": "partial_result",
+  "which_open_part": "Establishes (1) Theorem 1: sharp singular-value anisotropy bounds 1/3 <= rho_2/rho_1^2 <= 1 (refuting the solver README u_2<0 isotropic label), conditioned determinant bound |det Phi + det Phi^dag| <= 2 rho_1^(3/2) f(r) with f(1)=0, coercivity for all 16 task couplings, Wishart (3/5, 2/3) and Gaussian Binder (10/9) benchmarks, and 120-digit flint.arb mean-field first-order coexistence enclosures for tasks 10-15 (v_6=0.01); (2) Theorem 2: explicit 18-dimensional basis verification of all six Kousvos-Stergiou (2023) U(3)xU(3) invariants (a=96/25, b=8/5, e^u h_u=440/51, e^u f_u^v h_v=16/3, Acal=256/625, c=-1596/125), exact 1-loop complex-FP proof (R_nn = 8(3-n^2) < 0 for n>=2), 1/2/3-loop O(18) instability (omega_g = -7/13 at 1L, [-0.636733, -0.636732] at 3L), Krawczyk-certified classification of all five naive unresummed 2L/3L real FPs at eps=1 (none both IR-stable and bounded below), certified 3-loop implicit n_2^+(3) in [6.55655572, 6.55655573], and replication of Adzhemyan et al. (2022) 6-loop Pade tables (n^+(3,3) = 7.230(22) > 3); (3) Theorem 3: exact Glasser-Zucker Watson integral I_W in [0.505462019717326006, 0.505462019717326007], large-N (0.704655) and Hartree (0.737675) O(18) kappa_c strictly above scan ceiling 0.685, and exact kappa=0 single-site <phi^2> in [2.4744576793, 2.4744576794]; (4) Theorem 4: certified flint.arb partial-fraction Borel-Laplace verification of arXiv:2603.09977 Delta_E(1) (Nf=2..5) and Delta_U(1) (Nf=2..7), uncovering the Table S3 copy-paste typo (0.54/0.64/0.67 printed instead of 0.69847/0.73093/0.74147), conditional 3D SU(3)_0 hyperscaling intervals, and (Nc=3,Nf=3) free-fermion anomalon obstruction; and (5) Theorem 5: full audit of solve.cpp (SHA-256 6999eee3...b41d) and all 16 gzipped Wave-5 shards (1,024 coarse + 14,336 production runs, 15.43 MB raw -> 4.12 MB gzip-9, 15,360/15,360 unique seeds, 0 non-finite, 0 private tokens), proving all 9 u_2>=0 tasks missed kappa_c (R_4 ~ 10/9, finite xi) while all 7 u_2<0 tasks show strong numerical evidence of rank-1 first-order behavior with severe non-ergodicity (28 chains tau_int>=1900, 62 chains bin<10*tau, 27 bimodal histograms). Does NOT prove existence of a 3D SU(3)_0 conformal manifold or determine the true continuum massless N_f=3 QCD universality class.",
+  "main_results": {
+    "theorem1_lgw_invariants_and_mf": {
+      "anisotropy_bounds": "[1/3, 1]",
+      "wishart_fixed_norm_S17": "3/5",
+      "wishart_gaussian_spatial_avg": "2/3",
+      "R4_gauss_O18": "10/9",
+      "coercive_tasks": "16/16",
+      "mf_task12_kMF": "[0.16675925, 0.16675926]",
+      "mf_task15_kMF": "[0.16676954, 0.16676955]",
+      "mf_v60_u0.8_-0.6_c0.10_mc2": "[0.0006172839, 0.0006172840]"
+    },
+    "theorem2_u3xu3_rg": {
+      "tensor_invariants": {
+        "a": "96/25",
+        "b": "8/5",
+        "euhu": "440/51",
+        "eufvhv": "16/3",
+        "Acal": "256/625",
+        "c": "-1596/125"
+      },
+      "one_loop_R33": -48,
+      "one_loop_lambda_plus_re": "[0.04999999, 0.05000001]",
+      "one_loop_lambda_plus_im": "[0.02886751, 0.02886752]",
+      "one_loop_g_plus_re": "[0.08333333, 0.08333334]",
+      "one_loop_g_plus_im": "[-0.07216879, -0.07216878]",
+      "o18_omega_g_1L": "[-0.538462, -0.538461]",
+      "o18_omega_g_2L": "[-0.653619, -0.653618]",
+      "o18_omega_g_3L": "[-0.636733, -0.636732]",
+      "n0_plus_3": "[28.8564064605, 28.8564064606]",
+      "n1_plus_3": "[-30.0832757826, -30.0832757825]",
+      "n2_plus_3_3L": "[6.55655572, 6.55655573]",
+      "n0_plus_4_exact": "[38.97366596, 38.97366597]",
+      "adzhemyan_6L_n_plus_3_3": "7.230(22)"
+    },
+    "theorem3_watson_and_o18_kc": {
+      "I_W": "[0.505462019717326006, 0.505462019717326007]",
+      "kc_largeN_N18_u0.5": "[0.704655278247, 0.704655278248]",
+      "kc_Hartree_N20_u0.5": "[0.737674829960, 0.737674829961]",
+      "rho1_k0_u0.5": "[2.4744576793, 2.4744576794]",
+      "chi_sym_HT_k0.10": "[2.963294, 2.963295]"
+    },
+    "theorem4_pcm_pade_borel_and_conditional_scaling": {
+      "Delta_E_Nf3_31": "[1.71391073, 1.71391074] +- [0.18138400, 0.18138401]",
+      "Delta_E_Nf3_22": "[1.76127113, 1.76127114] +- [0.67223425, 0.67223426]",
+      "Delta_E_Nf3_13": "[1.77068604, 1.77068605] +- [0.01661391, 0.01661392]",
+      "Delta_U_norm_11": "[0.6984696015, 0.6984696016]",
+      "Delta_U_norm_21": "[0.7309347532, 0.7309347533]",
+      "Delta_U_norm_12": "[0.7414725876, 0.7414725877] +- [0.0000323539, 0.0000323540]",
+      "Delta_U_norm_env": "[0.719971, 0.719972] +- [0.021501, 0.021502]",
+      "conditional_SU3_0_nu": "[0.52356, 1.75439]",
+      "conditional_SU3_0_eta": "[0.23999, 0.32001]",
+      "conditional_SU3_0_beta": "[0.29999, 1.15790]",
+      "conditional_SU3_0_gamma": "[0.83034, 3.08772]",
+      "conditional_SU3_0_alpha": "[-3.26316, 0.42932]",
+      "conditional_SU3_0_delta": "[3.54545, 3.83871]"
+    },
+    "theorem5_wave5_audit": {
+      "solver_cpp_sha256": "6999eee3aaa29265f004d93015642f491ff63449a99df8a6343fedab5dd5b41d",
+      "tasks": 16,
+      "unique_seeds": 15360,
+      "coarse_runs": 1024,
+      "production_runs": 14336,
+      "raw_bytes": 15425748,
+      "gz_bytes": 4117411,
+      "non_finite": 0,
+      "tau_int_ge_1900": 28,
+      "bin_lt_10tau": 62,
+      "bimodal_chiM_gt_20": 27,
+      "disordered_tasks_u2_ge_0": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        10,
+        11,
+        12
+      ],
+      "first_order_tasks_u2_lt_0": [
+        6,
+        7,
+        8,
+        9,
+        13,
+        14,
+        15
+      ],
+      "tamper_tests_rejected": "8/8"
+    }
+  },
+  "honest_limits": [
+    "Does not prove or disprove the existence of a unitary 3D SU(3)_0 CFT or its conformal manifold SU(3)_{theta_B}, and does not settle whether continuum massless N_f=3 QCD has a continuous or weakly first-order chiral transition.",
+    "The audited classical LGW lattice simulation omits 4D gauge fields, fermions, and the theta_B-periodicity 't Hooft anomaly, and its scan ceiling kappa_max <= 0.685 missed kappa_c for all 9 tasks with u_2 >= 0 (including both O(18) benchmarks and all physical u_2 > 0 chiral runs).",
+    "All 7 tasks with u_2 < 0 lie in the rank-1 first-order regime (not the isotropic QCD manifold), with severe non-ergodicity and tau_int hitting the 2000-sweep Sokal cap; coexistence error bars are underestimated.",
+    "Pade-Borel extrapolation of the (2+epsilon)D SU(3) PCM series to epsilon=1 carries large unquantified systematic errors beyond the imaginary-pole ambiguity (Delta_E = 1.76 +- 0.67).",
+    "The 6-loop epsilon-expansion inequality n^+(3,3) = 7.230(22) > 3 relies on Borel-Pade resummation smoothness assumptions in d and does not exclude nonperturbative CFTs disconnected from d = 4 - epsilon."
+  ],
+  "verification": {
+    "script": "verify.sh",
+    "output": "check_output.txt",
+    "expected_exit_code": 0,
+    "precision": "FLINT arb/acb 120 decimal digits with exact arf.man_exp() integer floor/ceil outward rounding, exact Fraction rational Pade verification, and full 16-shard SHA-256/schema/statistics audit",
+    "data_archives": [
+      {
+        "path": "data/results_0.json.gz",
+        "raw_bytes": 964492,
+        "gz_bytes": 258098,
+        "raw_sha256": "c3dcf77af8b5fdd9b63b793eb32caae02315e215909c60e52d93c74fcaf6cc02",
+        "gz_sha256": "2df9e6e4b14b03bec26c8a5136c1edd4ed19f15c30980517b8723c1b2f01287d"
+      },
+      {
+        "path": "data/results_1.json.gz",
+        "raw_bytes": 964398,
+        "gz_bytes": 258243,
+        "raw_sha256": "793cb04365c8e22ddd7fb0bee4d7f7096176c98d7c0a3c2a2dd2d5852e43a5a6",
+        "gz_sha256": "d24595d3026e3f36a98a76dc5a7882144cb19826d667cfc94d106cca2c7c54b1"
+      },
+      {
+        "path": "data/results_2.json.gz",
+        "raw_bytes": 969028,
+        "gz_bytes": 255651,
+        "raw_sha256": "78329dd8a8abc51d570704e8c72a5acbc40288a6407beb8a8fce390228f7aa4b",
+        "gz_sha256": "242ce4fc4dac6992f2395b0a10db856ee98efb85683c8f49dc96ed8f24402f50"
+      },
+      {
+        "path": "data/results_3.json.gz",
+        "raw_bytes": 970303,
+        "gz_bytes": 255051,
+        "raw_sha256": "d61d750a6ac69b5ca3f8420b13f5eec800734af3132140763a425e788f488bae",
+        "gz_sha256": "27fda1f1e33a6e545053acc829cda1669668fbd502f7b0705b130e9b9cdf45a2"
+      },
+      {
+        "path": "data/results_4.json.gz",
+        "raw_bytes": 969976,
+        "gz_bytes": 253084,
+        "raw_sha256": "9b54ed3e9e705ba401b2e54fa4c61a308df9605fcf4e27376da549cc0f020828",
+        "gz_sha256": "447b9676466d393d1bcb891f26e7a744f34a6ef011d3f54fe52de25aa05dbee0"
+      },
+      {
+        "path": "data/results_5.json.gz",
+        "raw_bytes": 976443,
+        "gz_bytes": 253442,
+        "raw_sha256": "c5dbce3d5eec72534ddea8cec6731322c99012ab606c02ef3b5e7b46115b9ca9",
+        "gz_sha256": "31db931d774c0d972d61b801638024aa69318bc04f4503d84147bb9a4800ab1f"
+      },
+      {
+        "path": "data/results_6.json.gz",
+        "raw_bytes": 956605,
+        "gz_bytes": 262249,
+        "raw_sha256": "e3a45c184c1788f8a30b2285eb24e68f3b1695f4c6b27ac0fb047a83085d0c38",
+        "gz_sha256": "40a8051a692556bfc43621a241f17f86a663b2833371072d78571d754095e4b3"
+      },
+      {
+        "path": "data/results_7.json.gz",
+        "raw_bytes": 958023,
+        "gz_bytes": 261254,
+        "raw_sha256": "679c81fa7741786aabb625d16eec42f902d6590c9104b84c373d8d741e927919",
+        "gz_sha256": "4063af7516d19c22ccc80e3ea50e753b388b633538c79ea43265a8603ad5d238"
+      },
+      {
+        "path": "data/results_8.json.gz",
+        "raw_bytes": 959509,
+        "gz_bytes": 261339,
+        "raw_sha256": "eef19677306b1eaa141444a8908a385080fe99ad2cd65d5b60729fbe15382251",
+        "gz_sha256": "73f84cbfa4eca22b11021a29d890b805f41c84f84c64ce01c66f7d239af09f49"
+      },
+      {
+        "path": "data/results_9.json.gz",
+        "raw_bytes": 960182,
+        "gz_bytes": 261081,
+        "raw_sha256": "5256fd19a52ceea23b12fb7346340955b0bfc451780a0c80110e7305fe9d77d8",
+        "gz_sha256": "6119f8dceae6acf915a7f9c38fefb272bb88441960a9414e7139124c4daba288"
+      },
+      {
+        "path": "data/results_10.json.gz",
+        "raw_bytes": 968437,
+        "gz_bytes": 252870,
+        "raw_sha256": "fe077a687b6360826a303f43eb110088cedccea48b2e4584fa9091f5b33a09ad",
+        "gz_sha256": "146a82bba7a0fc62d4b02362941b4c5964c60abbc6769bf9c166655571d07c10"
+      },
+      {
+        "path": "data/results_11.json.gz",
+        "raw_bytes": 968385,
+        "gz_bytes": 253145,
+        "raw_sha256": "36fd0c10076e932bfa9257285841da23772794c1633223a081bead64d00750c0",
+        "gz_sha256": "ef584318f16d1c865ba1e86bd9e2260f5f47ca25b618d8c641cdd7ea4ec00081"
+      },
+      {
+        "path": "data/results_12.json.gz",
+        "raw_bytes": 967682,
+        "gz_bytes": 252324,
+        "raw_sha256": "3d61b225e99fef5fd43858fe29b6c1a2968d73c3ac283bcd814ef0b90f5bafe4",
+        "gz_sha256": "89651f19ae5f5739c222d1d8859686f264f24e2ce8fed196742688961330f40a"
+      },
+      {
+        "path": "data/results_13.json.gz",
+        "raw_bytes": 958057,
+        "gz_bytes": 260242,
+        "raw_sha256": "d55dd3f36cf935c4933112a95228b1d1b93808a7d3dd1077cbfc22267e3abe98",
+        "gz_sha256": "072b4ed5fbe78c08a21a80783af96b8cce4486788b276b3e335f1a9c5dc021f9"
+      },
+      {
+        "path": "data/results_14.json.gz",
+        "raw_bytes": 957210,
+        "gz_bytes": 259666,
+        "raw_sha256": "22f42678517f8db218bbb6f9574548a473796476d3b78b5cb5561b11bca491b5",
+        "gz_sha256": "228e2028beeac50d18ffe78438e8f4f70bb3e08637b000e66eca98e416f3387d"
+      },
+      {
+        "path": "data/results_15.json.gz",
+        "raw_bytes": 957018,
+        "gz_bytes": 259672,
+        "raw_sha256": "f4c9579a0fa7dcdd2a734aece8e71a188b66d9c62e3fff29fb65636a8bc43bb0",
+        "gz_sha256": "9567961c80b8322f056db5c9e584d57cab642ccbc1c3fd1e6cde33f79b993b37"
+      }
+    ]
+  },
+  "references": [
+    "https://doi.org/10.1103/PhysRevD.29.338",
+    "https://arxiv.org/abs/hep-ph/0307036",
+    "https://arxiv.org/abs/hep-ph/0403140",
+    "https://arxiv.org/abs/1309.5446",
+    "https://arxiv.org/abs/2107.12739",
+    "https://arxiv.org/abs/2111.12599",
+    "https://arxiv.org/abs/2104.12195",
+    "https://arxiv.org/abs/2201.07909",
+    "https://arxiv.org/abs/2209.02837",
+    "https://arxiv.org/abs/2404.00554",
+    "https://arxiv.org/abs/2512.15418",
+    "https://arxiv.org/abs/2603.09977",
+    "https://arxiv.org/abs/2606.28086"
+  ],
+  "files": [
+    "README.md",
+    "proof.md",
+    "verify.py",
+    "verify.sh",
+    "check_output.txt",
+    "log.md",
+    "candidate.json",
+    "data/results_0.json.gz",
+    "data/results_1.json.gz",
+    "data/results_2.json.gz",
+    "data/results_3.json.gz",
+    "data/results_4.json.gz",
+    "data/results_5.json.gz",
+    "data/results_6.json.gz",
+    "data/results_7.json.gz",
+    "data/results_8.json.gz",
+    "data/results_9.json.gz",
+    "data/results_10.json.gz",
+    "data/results_11.json.gz",
+    "data/results_12.json.gz",
+    "data/results_13.json.gz",
+    "data/results_14.json.gz",
+    "data/results_15.json.gz"
+  ]
+}
