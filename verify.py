@@ -239,7 +239,7 @@ def eval_poly_deriv_acb(coeffs: Sequence[acb], z: acb) -> acb:
 # Theorem 1: LGW Matrix Invariants, Coercivity, Wishart, Mean-Field
 # ==============================================================================
 
-def verify_theorem1() -> Dict[str, object]:
+def verify_theorem1(wrong_k_mf_sign: bool = False) -> Dict[str, object]:
     print("=== THEOREM 1: LGW U(3)xU(3) / SU(3)xSU(3) Potential & Mean-Field ===")
 
     # 1a. Verify coercivity & anisotropy for all 16 task couplings
@@ -305,21 +305,59 @@ def verify_theorem1() -> Dict[str, object]:
     assert Fraction(18 + 2, 18) == Fraction(10, 9)
     print("  Exact benchmarks: Wishart S^17 = 3/5, Gaussian spatial-avg = 2/3, R4^Gauss(O(18)) = 10/9.")
 
-    # 1c. Exact mean-field first-order isotropic coexistence for Tasks 10-15 (v6 = 0.01)
-    # V_iso(sigma) = 3 m^2 sigma^2 - 2 c sigma^3 + A4 sigma^4 + A6 sigma^6,
-    # where A4 = 9 u1 + 3 u2, A6 = 27 v6.
-    # Coexistence V(sc)=0, V'(sc)=0 => 2 A6 sc^3 + A4 sc - c = 0, mc^2 = (2 c sc - A4 sc^2 - A6 sc^4)/3.
-    # Verify unique positive root by monotonicity: g(s) = 2 A6 s^3 + A4 s - c has g'(s) = 6 A6 s^2 + A4 > 0!
+    # 1c. Exact mean-field global first-order isotropic coexistence for Tasks 10-15 (v6 = 0.01)
+    # Uniform-field Hamiltonian per site (3 forward bonds per site on 3D simple cubic lattice):
+    #   H/V = -2*kappa*3*rho1 + rho1 + u1*rho1^2 + u2*rho2 - c*D + v6*rho1^3
+    #       = (1 - 6*kappa)*rho1 + u1*rho1^2 + u2*rho2 - c*D + v6*rho1^3,
+    # so m^2 = 1 - 6*kappa  <=>  kappa = (1 - m^2)/6.
+    # Global comparison over all singular-value shapes (y = sqrt(rho1) >= 0, t = sqrt((3r-1)/2) in [0,1]):
+    #   By Thm 1(2), V_MF(Phi) >= y^2 h(y, t), h(y, t) = mc2 - b(t) y + u(t) y^2 + v6 y^4,
+    #   u(t) = u0 + (2/3) u2 t^2, u0 = u1 + u2/3 > 0, b(t) = b0 sqrt(1 - 3t^2 + 2t^3), b0 = 2c/(3 sqrt3).
+    #   Since (1 - t^2)^2 - (1 - 3t^2 + 2t^3) = t^2 (1 - t)^2 >= 0, b0 - b(t) >= b0 t^2 on [0,1].
+    #   At coexistence h(yc,0) = h'(yc,0) = 0 (yc = sqrt3*sc), b0 = 2 u0 yc + 4 v6 yc^3 >= 2 u0 yc and
+    #   h(y,0) = (y - yc)^2 (u0 + v6 (y^2 + 2 yc y + 3 yc^2)) >= u0 (y - yc)^2 >= 0.
+    #   Hence for all t in (0,1], y > 0:
+    #     - if u2 >= 0: h(y,t) >= h(y,0) + b0 t^2 y > 0;
+    #     - if u2 <  0: h(y,t) >= (u0 - (2/3)|u2| t^2) y^2 - 2 u0 yc (1-t^2) y + u0 yc^2 > 0,
+    #       leading coeff >= u1 + u2 > 0 and reduced disc <= -u0 yc^2 t^2 (u1 + u2) < 0.
+    # Thus Phi=0 and Phi=sc*U (U in SU(3)) are the exact GLOBAL minimizers over all C^{3x3}.
+    def _hamiltonian_per_site_uniform(Phi: List[List[complex]], kappa_f: float, u1_f: float, u2_f: float, c_f: float, v6_f: float) -> float:
+        # 3 forward nearest-neighbor bonds per site on 3D simple cubic lattice
+        rho1 = sum(abs(Phi[i][j]) ** 2 for i in range(3) for j in range(3))
+        P = [[sum(Phi[k][i].conjugate() * Phi[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+        rho2 = sum(abs(P[i][j]) ** 2 for i in range(3) for j in range(3))
+        det = (
+            Phi[0][0] * (Phi[1][1] * Phi[2][2] - Phi[1][2] * Phi[2][1])
+            - Phi[0][1] * (Phi[1][0] * Phi[2][2] - Phi[1][2] * Phi[2][0])
+            + Phi[0][2] * (Phi[1][0] * Phi[2][1] - Phi[1][1] * Phi[2][0])
+        )
+        D = 2.0 * det.real
+        hop = -2.0 * kappa_f * 3.0 * rho1
+        return hop + rho1 + u1_f * rho1**2 + u2_f * rho2 - c_f * D + v6_f * rho1**3
+
+    def _hamiltonian_per_site_arb(s1: arb, s2: arb, s3: arb, kappa_a: arb, u1_a: arb, u2_a: arb, c_a: arb, v6_a: arb, det_sign: int = 1) -> arb:
+        rho1 = s1 * s1 + s2 * s2 + s3 * s3
+        rho2 = s1**4 + s2**4 + s3**4
+        D = arb(2 * det_sign) * s1 * s2 * s3
+        return -arb(6) * kappa_a * rho1 + rho1 + u1_a * rho1**2 + u2_a * rho2 - c_a * D + v6_a * rho1**3
+
+    # Verify the algebraic inequality (1 - t^2)^2 - (1 - 3t^2 + 2t^3) = t^2 (1 - t)^2 >= 0 at sample points
+    for k in range(11):
+        tk = arb(k) / 10
+        assert ((1 - tk * tk) ** 2 - (1 - 3 * tk * tk + 2 * tk**3) - tk * tk * (1 - tk) ** 2).contains(0)
+
     mf_results = {}
     for tid, u1, u2, c, v6 in task_params[10:]:
-        A4 = 9 * frac_to_arb(Fraction(str(u1))) + 3 * frac_to_arb(Fraction(str(u2)))
-        A6 = 27 * frac_to_arb(Fraction(str(v6)))
+        u1a = frac_to_arb(Fraction(str(u1)))
+        u2a = frac_to_arb(Fraction(str(u2)))
         ca = frac_to_arb(Fraction(str(c)))
+        v6a = frac_to_arb(Fraction(str(v6)))
+        A4 = 9 * u1a + 3 * u2a
+        A6 = 27 * v6a
         # Solve 2 A6 s^3 + A4 s - c = 0 via certified bisection in arb (strictly increasing!)
         lo = arb(0)
         hi = ca / A4  # since A6 > 0, g(c/A4) = 2 A6 (c/A4)^3 > 0 and g(0) = -c < 0
         for _ in range(420):
-            mid = (lo + hi).mid() / 1  # midpoint
             mid = (lo.lower() + hi.upper()) / 2
             val = 2 * A6 * mid**3 + A4 * mid - ca
             if val.lower() > 0:
@@ -332,17 +370,51 @@ def verify_theorem1() -> Dict[str, object]:
         assert (2 * A6 * sc**3 + A4 * sc - ca).contains(0)
         dM_iso = arb(3).sqrt() * sc
         mc2 = (2 * ca * sc - A4 * sc**2 - A6 * sc**4) / 3
-        k_mf = (1 + mc2) / 6
-        # Also verify V_iso(sc) = 0 and V'_iso(sc) = 0 and V_iso''(sc) > 0 (genuine local min!)
+        assert mc2.lower() > 0 and mc2.upper() < 1
+        k_mf = (1 + mc2) / 6 if wrong_k_mf_sign else (1 - mc2) / 6
+        # Explicit Hamiltonian mass-to-hopping check: 1 - 6 * kappa_MF == m_c^2
+        assert (1 - 6 * k_mf - mc2).contains(0), f"Hamiltonian mismatch: 1 - 6*k_MF != m_c^2 for task {tid}"
+        # Verify H/V directly at Phi = 0 and Phi = sc * I_3, plus global discriminant inequality
+        h_zero = _hamiltonian_per_site_arb(arb(0), arb(0), arb(0), k_mf, u1a, u2a, ca, v6a)
+        h_iso = _hamiltonian_per_site_arb(sc, sc, sc, k_mf, u1a, u2a, ca, v6a)
+        assert h_zero.contains(0) and h_iso.contains(0)
+        # Global comparison over singular-value shapes (analytical certificate + numerical matrix spot-checks)
+        u0 = u1a + u2a / 3
+        yc = arb(3).sqrt() * sc
+        b0 = 2 * ca / (3 * arb(3).sqrt())
+        assert u0.lower() > 0 and (b0 - (2 * u0 * yc + 4 * v6a * yc**3)).contains(0)
+        if u2a.lower() >= 0:
+            assert (u1a + u2a / 3).lower() > 0
+        else:
+            assert (u1a + u2a).lower() > 0
+        # Spot-check H/V directly on complex 3x3 matrices across shapes t in {0.25, 0.5, 0.75, 1.0} and radii
+        kf = float(k_mf.mid())
+        scf = float(sc.mid())
+        assert abs(_hamiltonian_per_site_uniform([[0j] * 3 for _ in range(3)], kf, u1, u2, c, v6)) < 1e-14
+        assert abs(_hamiltonian_per_site_uniform([[scf if i == j else 0j for j in range(3)] for i in range(3)], kf, u1, u2, c, v6)) < 1e-14
+        for t_s in (0.25, 0.5, 0.75, 1.0):
+            for mult in (0.5, 1.0, 2.0, 10.0):
+                y_s = math.sqrt(3.0) * scf * mult
+                s1 = y_s * math.sqrt((1.0 + 2.0 * t_s) / 3.0)
+                s2 = y_s * math.sqrt(max(0.0, (1.0 - t_s) / 3.0))
+                mat_s = [[complex(s1 if i == 0 else s2) if i == j else 0j for j in range(3)] for i in range(3)]
+                hv = _hamiltonian_per_site_uniform(mat_s, kf, u1, u2, c, v6)
+                assert hv > 0.0, f"Shape beat isotropic coexistence at task {tid}, t={t_s}, mult={mult}: {hv}"
+        # Also verify V_iso(sc) = 0, V'_iso(sc) = 0, V''_iso(sc) > 0 (genuine local min!)
         v_at_sc = 3 * mc2 * sc**2 - 2 * ca * sc**3 + A4 * sc**4 + A6 * sc**6
         vp_at_sc = 6 * mc2 * sc - 6 * ca * sc**2 + 4 * A4 * sc**3 + 6 * A6 * sc**5
         vpp_at_sc = 6 * mc2 - 12 * ca * sc + 12 * A4 * sc**2 + 30 * A6 * sc**4
         assert v_at_sc.contains(0) and vp_at_sc.contains(0) and vpp_at_sc.lower() > 0
+        # Verify rank-1 shape (t=1, D=0) strictly positive for all y > 0: mc2 + (u1+u2) y^2 + v6 y^4 > 0
+        assert (u1a + u2a).lower() > 0 and mc2.lower() > 0 and v6a.lower() >= 0
         mf_results[tid] = (arb_interval(sc, 8), arb_interval(dM_iso, 8), arb_interval(mc2, 10), arb_interval(k_mf, 8))
         print(f"  MF task {tid:2d}: sc={mf_results[tid][0]} dM_iso={mf_results[tid][1]} mc2={mf_results[tid][2]} k_MF={mf_results[tid][3]}")
-    # Also exact v6 = 0 formula check at u1=0.8, u2=-0.6, c=0.10: mc2 = c^2 / (9*(3*u1+u2))
+    print("  Hamiltonian check: 1 - 6*k_MF == m_c^2 verified for tasks 10-15; global coexistence proved over all C^{3x3} singular-value shapes.")
+    # Also exact v6 = 0 formula check at u1=0.8, u2=-0.6, c=0.10: mc2 = c^2 / (9*(3*u1+u2)), k_MF = (1 - mc2)/6
     mc2_v60 = frac_to_arb(Fraction(1, 100) / (9 * Fraction(9, 5)))
-    print(f"  MF v6=0 benchmark (u1=0.8,u2=-0.6,c=0.10): mc2={arb_interval(mc2_v60, 10)}")
+    k_mf_v60 = (1 - mc2_v60) / 6
+    assert (1 - 6 * k_mf_v60 - mc2_v60).contains(0)
+    print(f"  MF v6=0 benchmark (u1=0.8,u2=-0.6,c=0.10): mc2={arb_interval(mc2_v60, 10)} k_MF={arb_interval(k_mf_v60, 8)}")
     return {"mf_tasks_10_15": mf_results}
 
 
@@ -724,7 +796,12 @@ def verify_theorem2(mutate_a: bool = False, claim_o18_stable: bool = False) -> D
     bg_chk = -gp + acb(12) * lp * gp + acb(3) * acb(8) / acb(5) * gp**2
     assert bl_chk.real.contains(0) and bl_chk.imag.contains(0)
     assert bg_chk.real.contains(0) and bg_chk.imag.contains(0)
-    print(f"  1-loop U(3)xU(3) R_33=-48 < 0; complex FP: l=1/20 + i/(20 sqrt3) = {arb_interval(l_re,8)} + i{arb_interval(l_im,8)}, g={arb_interval(g_re,8)} - i{arb_interval(-g_im,8)}")
+    # Verify real 1-loop Gaussian (0, 0) and isotropic O(18) (1/26, 0) fixed points also exist
+    for l0_r, g0_r in [(arb(0), arb(0)), (arb(1) / 26, arb(0))]:
+        b1_r, b2_r = _ks_betas_arb(l0_r, g0_r, arb(3), arb(3), 1, arb(1))
+        assert b1_r.contains(0) and b2_r.contains(0)
+    print(f"  1-loop U(3)xU(3) anisotropic U_+- pair: R_33=-48 < 0 (Gaussian (0,0) and O(18) (1/26,0) remain real);")
+    print(f"    complex FP: l=1/20 + i/(20 sqrt3) = {arb_interval(l_re,8)} + i{arb_interval(l_im,8)}, g={arb_interval(g_re,8)} - i{arb_interval(-g_im,8)}")
 
     # 2b. Exact O(18) stability eigenvalue omega_g through 3 loops
     z3 = arb(3).zeta()
@@ -745,7 +822,217 @@ def verify_theorem2(mutate_a: bool = False, claim_o18_stable: bool = False) -> D
     print(f"  O(18) omega_g series: {arb_interval(w1,8)}*eps + {arb_interval(w2,8)}*eps^2 + {arb_interval(w3,8)}*eps^3")
     print(f"    at eps=1: 1L={arb_interval(w1,6)}, 2L={arb_interval(w1+w2,6)}, 3L={arb_interval(w1+w2+w3,6)} (ALL < 0: u2 strongly relevant!)")
 
-    # 2c. Certified Krawczyk enclosures of naive unresummed 2-loop & 3-loop real FPs at m=n=3, eps=1
+    # 2c. Complete certified root count over ALL of R^2 + Krawczyk enclosures of all 2L/3L real FPs (m=n=3, eps=1)
+    def _up_add(p: List[arb], q: List[arb]) -> List[arb]:
+        n_ = max(len(p), len(q))
+        return [(p[i] if i < len(p) else arb(0)) + (q[i] if i < len(q) else arb(0)) for i in range(n_)]
+
+    def _up_sub(p: List[arb], q: List[arb]) -> List[arb]:
+        n_ = max(len(p), len(q))
+        return [(p[i] if i < len(p) else arb(0)) - (q[i] if i < len(q) else arb(0)) for i in range(n_)]
+
+    def _up_mul(p: List[arb], q: List[arb]) -> List[arb]:
+        out = [arb(0)] * (len(p) + len(q) - 1)
+        for i, a_ in enumerate(p):
+            if a_.rad() == 0 and a_.mid() == 0:
+                continue
+            for j, b_ in enumerate(q):
+                if b_.rad() == 0 and b_.mid() == 0:
+                    continue
+                out[i + j] += a_ * b_
+        return out
+
+    def _up_det_memo(M: List[List[List[arb]]]) -> List[arb]:
+        from functools import lru_cache
+        sz = len(M)
+
+        @lru_cache(maxsize=None)
+        def rec(row: int, mask: int) -> List[arb]:
+            if row == sz:
+                return [arb(1)]
+            acc = [arb(0)]
+            sgn = 1
+            for col in range(sz):
+                if not (mask & (1 << col)):
+                    continue
+                ent = M[row][col]
+                if not (len(ent) == 1 and ent[0].rad() == 0 and ent[0].mid() == 0):
+                    term = _up_mul(ent, rec(row + 1, mask ^ (1 << col)))
+                    acc = _up_add(acc, term) if sgn > 0 else _up_sub(acc, term)
+                sgn = -sgn
+            return acc
+
+        return rec(0, (1 << sz) - 1)
+
+    def _certify_all_poly_roots_arb(coeffs: Sequence[arb]) -> List[Tuple[acb, bool]]:
+        deg = len(coeffs) - 1
+        assert not coeffs[-1].contains(0), f"Leading coeff contains 0: {coeffs[-1]}"
+        lead = acb(coeffs[-1])
+        cs = [acb(c_) / lead for c_ in coeffs]
+        seeds = _rough_poly_roots_complex(coeffs)
+        rs = [acb(s.real, s.imag) for s in seeds]
+        for _ in range(150):
+            for i in range(deg):
+                z = rs[i]
+                pv = eval_poly_acb(cs, z)
+                dpv = eval_poly_deriv_acb(cs, z)
+                sinv = sum((acb(1) / (z - rs[j]) for j in range(deg) if j != i), acb(0))
+                step = pv / (dpv - pv * sinv)
+                rs[i] = acb(z.real.mid(), z.imag.mid()) - acb(step.real.mid(), step.imag.mid())
+        cert: List[Tuple[acb, bool]] = []
+        s2 = arb(2).sqrt()
+        for i in range(deg):
+            z = rs[i]
+            is_cand_real = abs(float(z.imag)) < 1e-20
+            rad = arb("1e-30")
+            if is_cand_real:
+                # Krawczyk uniqueness in a conjugation-symmetric square box centered on R proves root is strictly real
+                yr = acb(z.real.mid(), arb(0))
+                zb2 = acb(arb_ball(yr.real, rad), arb_ball(arb(0), rad))
+                pv_r = eval_poly_acb(cs, yr)
+                dpv_r = eval_poly_deriv_acb(cs, yr)
+                dpvb2 = eval_poly_deriv_acb(cs, zb2)
+                q2 = abs(acb(1) - dpvb2 / dpv_r)
+                assert q2.upper() < 1
+                assert (abs(pv_r / dpv_r) + q2 * s2 * rad).upper() < rad.lower()
+                zrad = abs(pv_r / dpv_r) + s2 * q2 * rad
+                cert.append((acb(arb_ball(yr.real, zrad), arb_ball(arb(0), zrad)), True))
+            else:
+                zc = acb(z.real.mid(), z.imag.mid())
+                zb = acb(arb_ball(zc.real, rad), arb_ball(zc.imag, rad))
+                pv0 = eval_poly_acb(cs, zc)
+                dpv0 = eval_poly_deriv_acb(cs, zc)
+                dpvb = eval_poly_deriv_acb(cs, zb)
+                y = zc - pv0 / dpv0
+                q = abs(acb(1) - dpvb / dpv0)
+                assert q.upper() < 1
+                assert (abs(y - zc) + q * s2 * rad).upper() < rad.lower()
+                zrad = abs(y - zc) + s2 * q * rad
+                box = acb(arb_ball(y.real, zrad), arb_ball(y.imag, zrad))
+                assert not box.imag.contains(0), "Non-real root box intersects real axis!"
+                cert.append((box, False))
+        for i in range(deg):
+            for j in range(i + 1, deg):
+                assert not (cert[i][0].real.overlaps(cert[j][0].real) and cert[i][0].imag.overlaps(cert[j][0].imag))
+        prod = acb(1)
+        s_r = acb(0)
+        for b_, _ in cert:
+            prod *= b_
+            s_r += b_
+        assert (prod - ((-1) ** deg) * cs[0]).real.contains(0) and (prod - ((-1) ** deg) * cs[0]).imag.contains(0)
+        assert (s_r + cs[-2]).real.contains(0) and (s_r + cs[-2]).imag.contains(0)
+        return cert
+
+    class _BiPoly:
+        def __init__(self, d: Dict[Tuple[int, int], arb]):
+            self.d = d
+
+        def _w(self, o):
+            return o if isinstance(o, _BiPoly) else _BiPoly({(0, 0): arb(o)})
+
+        def _cl(self, d: Dict[Tuple[int, int], arb]):
+            return _BiPoly({k: v for k, v in d.items() if not (v.rad() == 0 and v.mid() == 0)})
+
+        def __add__(self, o):
+            o = self._w(o)
+            d = dict(self.d)
+            for k, v in o.d.items():
+                d[k] = d.get(k, arb(0)) + v
+            return self._cl(d)
+
+        def __radd__(self, o):
+            return self.__add__(o)
+
+        def __sub__(self, o):
+            o = self._w(o)
+            d = dict(self.d)
+            for k, v in o.d.items():
+                d[k] = d.get(k, arb(0)) - v
+            return self._cl(d)
+
+        def __rsub__(self, o):
+            return self._w(o).__sub__(self)
+
+        def __neg__(self):
+            return _BiPoly({k: -v for k, v in self.d.items()})
+
+        def __mul__(self, o):
+            o = self._w(o)
+            d: Dict[Tuple[int, int], arb] = {}
+            for (i1, j1), v1 in self.d.items():
+                for (i2, j2), v2 in o.d.items():
+                    d[(i1 + i2, j1 + j2)] = d.get((i1 + i2, j1 + j2), arb(0)) + v1 * v2
+            return self._cl(d)
+
+        def __rmul__(self, o):
+            return self.__mul__(o)
+
+        def __pow__(self, p: int):
+            r = _BiPoly({(0, 0): arb(1)})
+            for _ in range(p):
+                r = r * self
+            return r
+
+    def _complete_real_fp_count(loops: int) -> Tuple[int, int, int, int, List[Tuple[arb, arb]]]:
+        bl_bp, bg_bp = _ks_betas_arb(_BiPoly({(1, 0): arb(1)}), _BiPoly({(0, 1): arb(1)}), arb(3), arb(3), loops, arb(1))
+        # Branch 1: g = 0 => bl(l, 0) = l * o18_poly(l) = 0
+        max_il = max(i for i, j in bl_bp.d if j == 0)
+        bl0 = [bl_bp.d.get((i, 0), arb(0)) for i in range(max_il + 1)]
+        assert bl0[0].contains(0)
+        o18_poly = bl0[1:]
+        o18_roots = _certify_all_poly_roots_arb(o18_poly)
+        o18_real = [(b_.real, arb(0)) for b_, isr in o18_roots if isr]
+        # Branch 2: bg_tilde = bg / g = 0, bl = 0 via exact univariate arb Sylvester resultant
+        assert all(j >= 1 for _, j in bg_bp.d)
+        bgt_bp = _BiPoly({(i, j - 1): v for (i, j), v in bg_bp.d.items()})
+        dg1 = max(j for _, j in bl_bp.d)
+        dg2 = max(j for _, j in bgt_bp.d)
+
+        def as_g_poly(bp: _BiPoly, dg: int) -> List[List[arb]]:
+            mi = max(i for i, _ in bp.d)
+            out = []
+            for j in range(dg + 1):
+                col = [bp.d.get((i, j), arb(0)) for i in range(mi + 1)]
+                while len(col) > 1 and col[-1].rad() == 0 and col[-1].mid() == 0:
+                    col.pop()
+                out.append(col)
+            return out
+
+        A = as_g_poly(bl_bp, dg1)
+        B = as_g_poly(bgt_bp, dg2)
+        assert len(A[dg1]) == 1 and not A[dg1][0].contains(0)
+        assert len(B[dg2]) == 1 and not B[dg2][0].contains(0)
+        sz = dg1 + dg2
+        M = [[[arb(0)] for _ in range(sz)] for _ in range(sz)]
+        for r_ in range(dg2):
+            for j in range(dg1 + 1):
+                M[r_][r_ + (dg1 - j)] = A[j]
+        for r_ in range(dg1):
+            for j in range(dg2 + 1):
+                M[dg2 + r_][r_ + (dg2 - j)] = B[j]
+        R = _up_det_memo(M)
+        while len(R) > 1 and R[-1].rad() == 0 and R[-1].mid() == 0:
+            R.pop()
+        deg_R = len(R) - 1
+        assert deg_R == dg1 * dg2, f"Degree drop in Res_g at {loops}L: {deg_R} != {dg1 * dg2}"
+        roots_R = _certify_all_poly_roots_arb(R)
+        real_ls = [b_.real for b_, isr in roots_R if isr]
+        aniso_real: List[Tuple[arb, arb]] = []
+        for lr in real_ls:
+            bg_g = [eval_poly_arb(p_, lr) for p_ in B]
+            g_roots = _certify_all_poly_roots_arb(bg_g)
+            for gb, isr in g_roots:
+                if not isr:
+                    continue
+                gr = gb.real
+                bl_v, bg_v = _ks_betas_arb(lr, gr, arb(3), arb(3), loops, arb(1))
+                if bl_v.contains(0) and bg_v.contains(0):
+                    assert not gr.contains(0), "Unexpected g=0 root in anisotropic branch!"
+                    aniso_real.append((lr, gr))
+                else:
+                    assert not bl_v.contains(0), f"Ambiguous root at {loops}L: {lr}, {gr}"
+        return len(o18_poly) - 1, len(o18_real), deg_R, len(aniso_real), o18_real + aniso_real
+
     def refine_and_certify(l_init: float, g_init: float, loops: int):
         l, g = arb(l_init), arb(g_init)
         for _ in range(15):
@@ -773,7 +1060,15 @@ def verify_theorem2(mutate_a: bool = False, claim_o18_stable: bool = False) -> D
         margin = u1 + u2 / 3 if u2.lower() >= 0 else u1 + u2
         return kl, kg, u1, u2, margin, ev_desc, is_ir_stable
 
+    all_counted: Dict[int, List[Tuple[arb, arb]]] = {}
+    for loops_rc in (2, 3):
+        o_deg, o_real, r_deg, a_real, fps_rc = _complete_real_fp_count(loops_rc)
+        all_counted[loops_rc] = fps_rc
+        print(f"  Complete R^2 root count ({loops_rc}L, eps=1): O(18) deg={o_deg} ({o_real} real), Res_g deg={r_deg} ({a_real} aniso real) => {len(fps_rc)} nontrivial real FPs")
+    assert len(all_counted[2]) == 2 and len(all_counted[3]) == 3
+
     naive_fps = []
+    matched_by_loop: Dict[int, int] = {2: 0, 3: 0}
     for loops, l0, g0 in [
         (2, 0.014366,  0.148236),
         (2, 0.069122, -0.316677),
@@ -782,45 +1077,173 @@ def verify_theorem2(mutate_a: bool = False, claim_o18_stable: bool = False) -> D
         (3, 0.001411, -0.158039),
     ]:
         kl, kg, u1, u2, margin, ev_desc, stab = refine_and_certify(l0, g0, loops)
+        hits = [1 for lr, gr in all_counted[loops] if kl.overlaps(lr) and kg.overlaps(gr)]
+        assert len(hits) == 1
+        matched_by_loop[loops] += 1
         assert not (stab and margin.lower() > 0), "Unexpected stable bounded-below naive FP!"
         naive_fps.append((loops, arb_interval(kl, 8), arb_interval(kg, 8), arb_interval(margin, 8), ev_desc, stab))
         print(f"  Naive {loops}L FP: l={arb_interval(kl,7)} g={arb_interval(kg,7)} margin={arb_interval(margin,6)} eigs={ev_desc}")
+    assert matched_by_loop == {2: 2, 3: 3}
 
-    # 2d. Exact n_0^+(3), n_1^+(3), and 3-loop implicit n_2^+(3) via arb Newton at tiny eps
+    # 2d. Exact n_0^+(3), n_1^+(3), and certified implicit Taylor-coefficient (jet mod eps^5) n_2^+(3)
+    K_JET = 5
+
+    def _j_add(a: List[arb], b: List[arb]) -> List[arb]:
+        return [a[i] + b[i] for i in range(K_JET)]
+
+    def _j_sub(a: List[arb], b: List[arb]) -> List[arb]:
+        return [a[i] - b[i] for i in range(K_JET)]
+
+    def _j_mul(a: List[arb], b: List[arb]) -> List[arb]:
+        out = [arb(0)] * K_JET
+        for i in range(K_JET):
+            for j in range(K_JET - i):
+                out[i + j] += a[i] * b[j]
+        return out
+
+    def _j_const(c_: arb) -> List[arb]:
+        return [c_] + [arb(0)] * (K_JET - 1)
+
+    def _j_inv(a: List[arb]) -> List[arb]:
+        out = [arb(0)] * K_JET
+        out[0] = arb(1) / a[0]
+        for i in range(1, K_JET):
+            s_ = sum((a[j] * out[i - j] for j in range(1, i + 1)), arb(0))
+            out[i] = -s_ / a[0]
+        return out
+
+    class _Jet:
+        def __init__(self, c_: List[arb]):
+            self.c = c_
+
+        def _w(self, o):
+            return o.c if isinstance(o, _Jet) else _j_const(arb(o))
+
+        def __add__(self, o): return _Jet(_j_add(self.c, self._w(o)))
+        def __radd__(self, o): return _Jet(_j_add(self._w(o), self.c))
+        def __sub__(self, o): return _Jet(_j_sub(self.c, self._w(o)))
+        def __rsub__(self, o): return _Jet(_j_sub(self._w(o), self.c))
+        def __neg__(self): return _Jet([-x for x in self.c])
+        def __mul__(self, o): return _Jet(_j_mul(self.c, self._w(o)))
+        def __rmul__(self, o): return _Jet(_j_mul(self._w(o), self.c))
+        def __truediv__(self, o): return _Jet(_j_mul(self.c, _j_inv(self._w(o))))
+        def __rtruediv__(self, o): return _Jet(_j_mul(self._w(o), _j_inv(self.c)))
+        def __pow__(self, p: int):
+            r_ = _j_const(arb(1))
+            for _ in range(p):
+                r_ = _j_mul(r_, self.c)
+            return _Jet(r_)
+
+    def _jet_det_jac(lv: _Jet, gv: _Jet, nv: _Jet, ep: _Jet) -> _Jet:
+        class _DJ:
+            def __init__(self, v: _Jet, d: _Jet):
+                self.v = v
+                self.d = d
+
+            def _w(self, o):
+                return (o.v, o.d) if isinstance(o, _DJ) else (o, _Jet([arb(0)] * K_JET))
+
+            def __add__(self, o):
+                v, d = self._w(o)
+                return _DJ(self.v + v, self.d + d)
+            def __radd__(self, o): return self.__add__(o)
+            def __sub__(self, o):
+                v, d = self._w(o)
+                return _DJ(self.v - v, self.d - d)
+            def __rsub__(self, o):
+                v, d = self._w(o)
+                return _DJ(v - self.v, d - self.d)
+            def __neg__(self): return _DJ(-self.v, -self.d)
+            def __mul__(self, o):
+                v, d = self._w(o)
+                return _DJ(self.v * v, self.v * d + self.d * v)
+            def __rmul__(self, o): return self.__mul__(o)
+            def __truediv__(self, o):
+                v, d = self._w(o)
+                return _DJ(self.v / v, (self.d * v - self.v * d) / (v * v))
+            def __pow__(self, p: int):
+                if p == 2: return _DJ(self.v**2, 2 * self.v * self.d)
+                if p == 3: return _DJ(self.v**3, 3 * self.v**2 * self.d)
+                if p == 4: return _DJ(self.v**4, 4 * self.v**3 * self.d)
+                raise ValueError(p)
+
+        zj0 = _Jet([arb(0)] * K_JET)
+        zj1 = _Jet(_j_const(arb(1)))
+        mj = _Jet(_j_const(arb(3)))
+        bl_l, bg_l = _ks_betas_arb(_DJ(lv, zj1), _DJ(gv, zj0), _DJ(mj, zj0), _DJ(nv, zj0), 3, _DJ(ep, zj0))
+        bl_g, bg_g = _ks_betas_arb(_DJ(lv, zj0), _DJ(gv, zj1), _DJ(mj, zj0), _DJ(nv, zj0), 3, _DJ(ep, zj0))
+        return bl_l.d * bg_g.d - bl_g.d * bg_l.d
+
     m = arb(3)
+    mj = _Jet(_j_const(m))
+    eps_j = _Jet([arb(0), arb(1), arb(0), arb(0), arb(0)])
     n0 = 5 * m + 2 * (6 * (m - 1) * (m + 1)).sqrt()
     n1 = -(5 * m + (5 * m - 4) * (5 * m + 4) / (2 * (6 * (m - 1) * (m + 1)).sqrt()))
-    # Compute n2 at eps = 1e-20, 1e-21 in 120-digit arb -> exact to 19+ digits!
-    eps_t = arb("1e-20")
     A_m = 2 * m**2 * n0**2 + 14 * m * n0 + m**3 * n0 + m * n0**3 - 11 * m**2 - 11 * n0**2 + 36
     B_m = m**2 * n0 + m * n0**2 - 5 * m - 5 * n0
     D_m = 2 * m**2 * n0**2 - 16 * m * n0 + m**3 * n0 + m * n0**3 - 8 * m**2 - 8 * n0**2 + 108
-    xl = A_m / (4 * (m * n0 + 1) * D_m) * eps_t
-    xg = B_m / (2 * D_m) * eps_t
-    xn = n0 + n1 * eps_t
-    def sys3_val(lv: arb, gv: arb, nv: arb, ep: arb):
-        bl, bg = _ks_betas_arb(lv, gv, m, nv, 3, ep)
-        J = _ks_jac_arb(lv, gv, m, nv, 3, ep)
-        det = J[0, 0] * J[1, 1] - J[0, 1] * J[1, 0]
-        return bl, bg, det
-    for _ in range(12):
-        f0 = sys3_val(xl, xg, xn, eps_t)
-        cols = []
-        for idx, h in [(0, arb("1e-45")), (1, arb("1e-45")), (2, arb("1e-40"))]:
-            dl = h if idx == 0 else arb(0)
-            dg = h if idx == 1 else arb(0)
-            dn = h if idx == 2 else arb(0)
-            fp = sys3_val(xl + dl, xg + dg, xn + dn, eps_t)
-            fm = sys3_val(xl - dl, xg - dg, xn - dn, eps_t)
-            cols.append([(fp[r] - fm[r]) / (2 * h) for r in range(3)])
-        JM = arb_mat([[cols[c][r] for c in range(3)] for r in range(3)])
-        st = JM.solve(arb_mat([[f0[0]], [f0[1]], [f0[2]]]))
-        xl = (xl - st[0, 0]).mid()
-        xg = (xg - st[1, 0]).mid()
-        xn = (xn - st[2, 0]).mid()
-    n2_3L = (xn - n0 - n1 * eps_t) / (eps_t**2)
+    l1_fp = A_m / (4 * (m * n0 + 1) * D_m)
+    g1_fp = B_m / (2 * D_m)
+
+    # Order eps^2: beta^{(1)}(l1, g1, n0) = 0 and det J_1 = 0
+    def _eps3_vals(dl2: arb, dg2: arb, dn1: arb) -> Tuple[arb, arb]:
+        bl_, bg_ = _ks_betas_arb(
+            _Jet([arb(0), l1_fp, dl2, arb(0), arb(0)]),
+            _Jet([arb(0), g1_fp, dg2, arb(0), arb(0)]),
+            mj,
+            _Jet([n0, dn1, arb(0), arb(0), arb(0)]),
+            3,
+            eps_j,
+        )
+        return bl_.c[3], bg_.c[3]
+
+    r0 = _eps3_vals(arb(0), arb(0), arb(0))
+    rl = _eps3_vals(arb(1), arb(0), arb(0))
+    rg = _eps3_vals(arb(0), arb(1), arb(0))
+    rn = _eps3_vals(arb(0), arb(0), arb(1))
+    J1 = arb_mat([[rl[0] - r0[0], rg[0] - r0[0]], [rl[1] - r0[1], rg[1] - r0[1]]])
+    dn1 = arb_mat([[rn[0] - r0[0]], [rn[1] - r0[1]]])
+    assert (J1[0, 0] * J1[1, 1] - J1[0, 1] * J1[1, 0]).contains(0)
+    assert not J1[0, 0].contains(0)
+    u0_j, u1_j = -J1[1, 0], J1[0, 0]
+    assert (u0_j * J1[0, 0] + u1_j * J1[1, 0]).contains(0) and (u0_j * J1[0, 1] + u1_j * J1[1, 1]).contains(0)
+    u_dn1 = u0_j * dn1[0, 0] + u1_j * dn1[1, 0]
+    assert not u_dn1.contains(0)
+    # Order eps^3: u^T [eps^3]beta = 0 fixes n_1^+(3) identically; verify against closed form
+    n1_jet = -(u0_j * r0[0] + u1_j * r0[1]) / u_dn1
+    assert (n1_jet - n1).contains(0)
+    # Solve [eps^3]beta_l = 0 and [eps^3](det J) = 0 for exact (l2, g2)
+    def _sys3_eps3(dl2: arb, dg2: arb) -> Tuple[arb, arb]:
+        lj_ = _Jet([arb(0), l1_fp, dl2, arb(0), arb(0)])
+        gj_ = _Jet([arb(0), g1_fp, dg2, arb(0), arb(0)])
+        nj_ = _Jet([n0, n1_jet, arb(0), arb(0), arb(0)])
+        bl_, _ = _ks_betas_arb(lj_, gj_, mj, nj_, 3, eps_j)
+        dj_ = _jet_det_jac(lj_, gj_, nj_, eps_j)
+        return bl_.c[3], dj_.c[3]
+
+    s0_ = _sys3_eps3(arb(0), arb(0))
+    sl_ = _sys3_eps3(arb(1), arb(0))
+    sg_ = _sys3_eps3(arb(0), arb(1))
+    M2 = arb_mat([[sl_[0] - s0_[0], sg_[0] - s0_[0]], [sl_[1] - s0_[1], sg_[1] - s0_[1]]])
+    sol2 = M2.solve(arb_mat([[-s0_[0]], [-s0_[1]]]))
+    l2_fp, g2_fp = sol2[0, 0], sol2[1, 0]
+    lj2 = _Jet([arb(0), l1_fp, l2_fp, arb(0), arb(0)])
+    gj2 = _Jet([arb(0), g1_fp, g2_fp, arb(0), arb(0)])
+    nj2 = _Jet([n0, n1_jet, arb(0), arb(0), arb(0)])
+    bl2_j, bg2_j = _ks_betas_arb(lj2, gj2, mj, nj2, 3, eps_j)
+    dj2_j = _jet_det_jac(lj2, gj2, nj2, eps_j)
+    assert bl2_j.c[2].contains(0) and bg2_j.c[2].contains(0) and dj2_j.c[2].contains(0)
+    assert bl2_j.c[3].contains(0) and bg2_j.c[3].contains(0) and dj2_j.c[3].contains(0)
+    # Order eps^4: contracting [eps^4]beta = 0 with u^T eliminates (l3, g3) and yields exact n_2^+(3)
+    # (4-loop terms begin at O(eps^5) and do not enter n_2^+(3)!)
+    bl4_n, bg4_n = _ks_betas_arb(lj2, gj2, mj, _Jet([n0, n1_jet, arb(1), arb(0), arb(0)]), 3, eps_j)
+    assert (bl4_n.c[4] - bl2_j.c[4] - dn1[0, 0]).contains(0)
+    assert (bg4_n.c[4] - bg2_j.c[4] - dn1[1, 0]).contains(0)
+    n2_3L = -(u0_j * bl2_j.c[4] + u1_j * bg2_j.c[4]) / u_dn1
+    bl4_chk, bg4_chk = _ks_betas_arb(lj2, gj2, mj, _Jet([n0, n1_jet, n2_3L, arb(0), arb(0)]), 3, eps_j)
+    assert (u0_j * bl4_chk.c[4] + u1_j * bg4_chk.c[4]).contains(0)
     assert abs(float(n2_3L) - 6.557) < 0.001
-    print(f"  n^+(3,4-eps): n0={arb_interval(n0,10)}, n1={arb_interval(n1,10)}, n2(3L)={arb_interval(n2_3L,8)} (Adzhemyan 2022: 28.856 - 30.083 e + 6.557 e^2)")
+    print(f"  n^+(3,4-eps) [exact jet mod eps^5]: n0={arb_interval(n0,10)}, n1={arb_interval(n1,10)}, n2={arb_interval(n2_3L,12)} (Adzhemyan 2022: 28.856 - 30.083 e + 6.557 e^2)")
 
     # 2e. Also verify Adzhemyan et al. (2022) line 176 / Eq. (22) n0(4) typo check (38.9737 vs 38.975)
     n0_4 = 20 + 2 * (arb(90)).sqrt()
@@ -1281,7 +1704,7 @@ def verify_theorem5(
     c2_hi = max(v[1] for v in t01_stats.values())
     print(f"    chi2/dof range across all 10 observables: [{c2_lo:.4f}, {c2_hi:.4f}]")
 
-    # Disordered-phase check for all 9 tasks with u2 >= 0
+    # Finite-volume disordered-phase inference check for all 9 tasks with u2 >= 0
     dis_summary = {}
     for tid in [0, 1, 2, 3, 4, 5, 10, 11, 12]:
         d = datasets[tid]
@@ -1301,13 +1724,37 @@ def verify_theorem5(
         kmax = max(r["kappa"] for r in d["production"])
         xis = [round(L * statistics.mean(x["xi_over_L"] for x in d["production"] if x["L"] == L and abs(x["kappa"] - kmax) < 1e-9), 3) for L in [16, 20, 24, 32, 40]]
         dis_summary[tid] = (round(wm, 6), round(we, 6), round(kc_lin, 4), xis)
-        print(f"  DISORDERED tid={tid:2d} (u2={d['params']['u2']:4.2f},c={d['params']['c']:4.2f}): R4_L40={wm:.6f}+-{we:.6f} kmax={kmax:.4f} kc_lin={kc_lin:.4f} xi(kmax)={xis}")
+        print(f"  FIN-VOL DIS tid={tid:2d} (u2={d['params']['u2']:4.2f},c={d['params']['c']:4.2f}): R4_L40={wm:.6f}+-{we:.6f} kmax={kmax:.4f} kc_lin={kc_lin:.4f} xi(kmax)={xis}")
 
-    # First-order / non-ergodic check for all 7 tasks with u2 < 0
+    # Task-specific sharp-jump / local-anisotropy / non-ergodicity diagnostics for all 7 tasks with u2 < 0
     fo_summary = {}
+    bimodal_tasks = []
     for tid in [6, 7, 8, 9, 13, 14, 15]:
         d = datasets[tid]
         pr = d["production"]
+        n_bim_t = 0
+        n_tau_t = 0
+        n_b10_t = 0
+        for r in pr:
+            if r["tau_int_M2"] >= 1900.0:
+                n_tau_t += 1
+            if r["prod"] / r["bins"] < 10.0 * r["tau_int_M2"]:
+                n_b10_t += 1
+            h = r["hist_M"]
+            if r["chi_M"] > 20.0:
+                mx = max(h)
+                peaks = [
+                    i for i in range(len(h))
+                    if (i == 0 or h[i] >= h[i - 1])
+                    and (i == len(h) - 1 or h[i] >= h[i + 1])
+                    and h[i] > 0.15 * mx
+                ]
+                if len(peaks) >= 2 and peaks[-1] - peaks[0] >= 4:
+                    p1, p2 = peaks[0], peaks[-1]
+                    if min(h[p1:p2 + 1]) < 0.5 * min(h[p1], h[p2]):
+                        n_bim_t += 1
+        if n_bim_t > 0:
+            bimodal_tasks.append(tid)
         l40 = [r for r in pr if r["L"] == 40]
         by_k: Dict[float, List[dict]] = {}
         for r in l40:
@@ -1323,16 +1770,18 @@ def verify_theorem5(
         an_hi = statistics.mean(x["aniso_ratio"] for x in by_k[k2])
         A_hi = statistics.mean(x["A"] for x in by_k[k2])
         assert dj > 0.35 and r4_max > 1.17 and an_hi > 0.69
-        fo_summary[tid] = (round(dj, 3), round(k1, 5), round(k2, 5), round(r4_max, 3), round(cm_max, 1), round(ch_max, 1), round(tau_max, 1), round(an_lo, 4), round(an_hi, 4), round(A_hi, 4))
-        print(f"  FIRST-ORD  tid={tid:2d} (u2={d['params']['u2']:5.2f},c={d['params']['c']:4.2f}): dM_L40={dj:.3f} [{k1:.4f},{k2:.4f}] R4max={r4_max:.3f} chiMmax={cm_max:.1f} Chmax={ch_max:.1f} tau_max={tau_max:.1f} an:{an_lo:.3f}->{an_hi:.3f} A={A_hi:.4f}")
+        fo_summary[tid] = (round(dj, 3), round(k1, 5), round(k2, 5), round(r4_max, 3), round(cm_max, 1), round(ch_max, 1), round(tau_max, 1), round(an_lo, 4), round(an_hi, 4), round(A_hi, 4), n_bim_t, n_tau_t, n_b10_t)
+        print(f"  SHARP-JUMP  tid={tid:2d} (u2={d['params']['u2']:5.2f},c={d['params']['c']:4.2f}): dM_L40={dj:.3f} [{k1:.4f},{k2:.4f}] R4max={r4_max:.3f} chiMmax={cm_max:.1f} Chmax={ch_max:.1f} tau_max={tau_max:.1f} bim={n_bim_t:2d} tau1900={n_tau_t:2d} b10={n_b10_t:2d} an_loc:{an_lo:.3f}->{an_hi:.3f} A={A_hi:.4f}")
+    assert bimodal_tasks == [7, 8, 9, 15]
+    print(f"  Bimodality criterion (chi_M>20) flags {len(bimodal_tasks)}/7 u2<0 tasks: {bimodal_tasks} (total={n_bimodal_tot} chains).")
 
-    # Check exact ratio chi_sym(L=40) / (V * M^2) in ordered phase of Task 6 at k=0.59228
+    # Finite-volume ratio check on high-kappa side of task 6 sharp jump (L=40, k=0.59228)
     t6_ord = [r for r in datasets[6]["production"] if r["L"] == 40 and abs(r["kappa"] - 0.59228) < 1e-4]
     cs_ord = statistics.mean(r["chi_sym"] for r in t6_ord)
     m_ord = statistics.mean(r["M"] for r in t6_ord)
     ratio_ord = cs_ord / (40**3 * m_ord**2)
     assert abs(ratio_ord - 1.0) < 0.01
-    print(f"  Ordered-phase identity check (task 6, L=40, k=0.59228): chi_sym/(V*M^2) = {ratio_ord:.5f}")
+    print(f"  High-kappa identity check (task 6, L=40, k=0.59228): chi_sym/(V*M^2) = {ratio_ord:.5f}")
 
     # O(18) Task 0+1 combined coarse k=0.10 check against exact kappa=0 integral
     coarse_k010 = 0.5 * (datasets[0]["coarse_scan"][0]["chi_sym"] + datasets[1]["coarse_scan"][0]["chi_sym"])
@@ -1355,7 +1804,7 @@ def verify_theorem5(
 
 
 # ==============================================================================
-# Tamper tests (8/8 must be rejected)
+# Tamper tests (9/9 must be rejected)
 # ==============================================================================
 
 def run_tamper_tests(pkg_dir: str) -> None:
@@ -1402,7 +1851,10 @@ def run_tamper_tests(pkg_dir: str) -> None:
     # T8: Assert 2603.09977 Table S3 printed 0.54 equals true Delta_U(1)/(1-1/Nf^2) [1/1]
     expect_fail("T8_table_S3_typo_assertion", lambda: verify_theorem4(assert_paper_typo_is_right=True))
 
-    print(f"TAMPER TESTS: {len(tests)}/8 REJECTED")
+    # T9: Wrong sign in Theorem 1 mass-to-hopping conversion k_MF = (1 + m_c^2)/6
+    expect_fail("T9_kappa_MF_sign_error", lambda: verify_theorem1(wrong_k_mf_sign=True))
+
+    print(f"TAMPER TESTS: {len(tests)}/9 REJECTED")
 
 
 def main() -> int:

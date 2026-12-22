@@ -3,25 +3,29 @@ PC-008939 VERIFY | flint=0.9.0 | ctx.dps=120
   Coercivity: 16/16 tasks strictly bounded below (min quartic margin u1+u2 = 1/10 at task 7).
   Anisotropy & conditioned det bound: 1/3 <= r <= 1, f(1)=0, max(P-P_ub)=-1.37e-12 (5000 tests).
   Exact benchmarks: Wishart S^17 = 3/5, Gaussian spatial-avg = 2/3, R4^Gauss(O(18)) = 10/9.
-  MF task 10: sc=[0.00166666, 0.00166667] dM_iso=[0.00288675, 0.00288676] mc2=[0.0000055555, 0.0000055556] k_MF=[0.16666759, 0.16666760]
-  MF task 11: sc=[0.00833328, 0.00833329] dM_iso=[0.01443366, 0.01443367] mc2=[0.0001388884, 0.0001388885] k_MF=[0.16668981, 0.16668982]
-  MF task 12: sc=[0.01666625, 0.01666626] dM_iso=[0.02886679, 0.02886680] mc2=[0.0005555486, 0.0005555487] k_MF=[0.16675925, 0.16675926]
-  MF task 13: sc=[0.00185185, 0.00185186] dM_iso=[0.00320750, 0.00320751] mc2=[0.0000061728, 0.0000061729] k_MF=[0.16666769, 0.16666770]
-  MF task 14: sc=[0.00925917, 0.00925918] dM_iso=[0.01603736, 0.01603737] mc2=[0.0001543203, 0.0001543204] k_MF=[0.16669238, 0.16669239]
-  MF task 15: sc=[0.01851788, 0.01851789] dM_iso=[0.03207391, 0.03207392] mc2=[0.0006172733, 0.0006172734] k_MF=[0.16676954, 0.16676955]
-  MF v6=0 benchmark (u1=0.8,u2=-0.6,c=0.10): mc2=[0.0006172839, 0.0006172840]
+  MF task 10: sc=[0.00166666, 0.00166667] dM_iso=[0.00288675, 0.00288676] mc2=[0.0000055555, 0.0000055556] k_MF=[0.16666574, 0.16666575]
+  MF task 11: sc=[0.00833328, 0.00833329] dM_iso=[0.01443366, 0.01443367] mc2=[0.0001388884, 0.0001388885] k_MF=[0.16664351, 0.16664352]
+  MF task 12: sc=[0.01666625, 0.01666626] dM_iso=[0.02886679, 0.02886680] mc2=[0.0005555486, 0.0005555487] k_MF=[0.16657407, 0.16657408]
+  MF task 13: sc=[0.00185185, 0.00185186] dM_iso=[0.00320750, 0.00320751] mc2=[0.0000061728, 0.0000061729] k_MF=[0.16666563, 0.16666564]
+  MF task 14: sc=[0.00925917, 0.00925918] dM_iso=[0.01603736, 0.01603737] mc2=[0.0001543203, 0.0001543204] k_MF=[0.16664094, 0.16664095]
+  MF task 15: sc=[0.01851788, 0.01851789] dM_iso=[0.03207391, 0.03207392] mc2=[0.0006172733, 0.0006172734] k_MF=[0.16656378, 0.16656379]
+  Hamiltonian check: 1 - 6*k_MF == m_c^2 verified for tasks 10-15; global coexistence proved over all C^{3x3} singular-value shapes.
+  MF v6=0 benchmark (u1=0.8,u2=-0.6,c=0.10): mc2=[0.0006172839, 0.0006172840] k_MF=[0.16656378, 0.16656379]
 
 === THEOREM 2: U(3)xU(3) RG, O(18) Instability, & 3-/6-Loop n^+(3, d) ===
   Explicit 18-dim basis check: a=96/25, b=8/5, euhu=440/51, eufvhv=16/3, Acal=256/625, c=-1596/125 (sparse nz=2664, ALL MATCH <1e-9).
-  1-loop U(3)xU(3) R_33=-48 < 0; complex FP: l=1/20 + i/(20 sqrt3) = [0.04999999, 0.05000001] + i[0.02886751, 0.02886752], g=[0.08333333, 0.08333334] - i[0.07216878, 0.07216879]
+  1-loop U(3)xU(3) anisotropic U_+- pair: R_33=-48 < 0 (Gaussian (0,0) and O(18) (1/26,0) remain real);
+    complex FP: l=1/20 + i/(20 sqrt3) = [0.04999999, 0.05000001] + i[0.02886751, 0.02886752], g=[0.08333333, 0.08333334] - i[0.07216878, 0.07216879]
   O(18) omega_g series: [-0.53846154, -0.53846153]*eps + [-0.11515704, -0.11515703]*eps^2 + [0.01688649, 0.01688650]*eps^3
     at eps=1: 1L=[-0.538462, -0.538461], 2L=[-0.653619, -0.653618], 3L=[-0.636733, -0.636732] (ALL < 0: u2 strongly relevant!)
+  Complete R^2 root count (2L, eps=1): O(18) deg=2 (0 real), Res_g deg=6 (2 aniso real) => 2 nontrivial real FPs
+  Complete R^2 root count (3L, eps=1): O(18) deg=3 (1 real), Res_g deg=12 (2 aniso real) => 3 nontrivial real FPs
   Naive 2L FP: l=[0.0143656, 0.0143657] g=[0.1482360, 0.1482361] margin=[-0.012582, -0.012581] eigs=real [-2.805989, -2.805988], [1.145156, 1.145157]
   Naive 2L FP: l=[0.0691222, 0.0691223] g=[-0.3166770, -0.3166769] margin=[-0.028775, -0.028774] eigs=real [-11.563146, -11.563145], [2.438019, 2.438020]
   Naive 3L FP: l=[0.0383075, 0.0383076] g=[-0.0000001, 0.0000001] margin=[0.019153, 0.019154] eigs=real [-0.608871, -0.608870], [1.307372, 1.307373]
   Naive 3L FP: l=[0.0366666, 0.0366667] g=[-0.1172111, -0.1172110] margin=[-0.005109, -0.005108] eigs=complex [2.617795, 2.617796] +- i[1.387111, 1.387112]
   Naive 3L FP: l=[0.0014107, 0.0014108] g=[-0.1580395, -0.1580394] margin=[-0.030903, -0.030902] eigs=real [-6.676044, -6.676043], [3.136572, 3.136573]
-  n^+(3,4-eps): n0=[28.8564064605, 28.8564064606], n1=[-30.0832757826, -30.0832757825], n2(3L)=[6.55655572, 6.55655573] (Adzhemyan 2022: 28.856 - 30.083 e + 6.557 e^2)
+  n^+(3,4-eps) [exact jet mod eps^5]: n0=[28.8564064605, 28.8564064606], n1=[-30.0832757826, -30.0832757825], n2=[6.556555724988, 6.556555724989] (Adzhemyan 2022: 28.856 - 30.083 e + 6.557 e^2)
   n0^+(4) exact = [38.97366596, 38.97366597] (Table A.5 uses 38.9737; Eq. (22) and App. A.2 Eq. (30) print 38.975).
   Adzhemyan 6L initial Pade: [1/3]=7.2211 (paper 7.2207), [2/3]=7.2101 (paper 7.2097), [1/4]=7.2098 (paper 7.2094)
   Adzhemyan 6L biased  Pade: [1/3]=7.3566 (paper 7.3568), [2/3]=7.2978 (paper 7.2979), [3/2]=7.2004 (paper 7.2006)
@@ -68,23 +72,24 @@ PC-008939 VERIFY | flint=0.9.0 | ctx.dps=120
   Sampling diagnostics: tau_int>=1900: 28, bin<10*tau: 62, bin<2*tau: 0, bimodal(chiM>20): 27, max_valley_supp=1433.5x (tid=8,L=12,k=0.588061956,peaks=(2867,2993)@3,28,valley=2).
   Task 0 vs Task 1 (O(18), N=896 pairs): M:z=-0.009,c2=1.0425, M2:z=-0.013,c2=1.0536, chi_M:z=-0.044,c2=1.0896, chi_sym:z=-0.013,c2=1.0536, R4:z=-0.052,c2=1.0673, xi_over_L:z=-0.006,c2=1.0835, e_hop:z=+0.029,c2=1.0090, C_hop:z=-0.019,c2=1.0310, rho1:z=+0.005,c2=1.0106, aniso_ratio:z=+0.022,c2=1.0453
     chi2/dof range across all 10 observables: [1.0090, 1.0896]
-  DISORDERED tid= 0 (u2=0.00,c=0.00): R4_L40=1.110461+-0.000135 kmax=0.6850 kc_lin=0.7019 xi(kmax)=[3.558, 3.596, 3.599, 3.579, 3.591]
-  DISORDERED tid= 1 (u2=0.00,c=0.00): R4_L40=1.111014+-0.000135 kmax=0.6850 kc_lin=0.7019 xi(kmax)=[3.555, 3.596, 3.587, 3.599, 3.594]
-  DISORDERED tid= 2 (u2=0.25,c=0.00): R4_L40=1.111120+-0.000137 kmax=0.6850 kc_lin=0.7648 xi(kmax)=[1.407, 1.401, 1.402, 1.402, 1.462]
-  DISORDERED tid= 3 (u2=0.50,c=0.00): R4_L40=1.111029+-0.000132 kmax=0.6850 kc_lin=0.8250 xi(kmax)=[1.02, 1.032, 1.038, 1.04, 1.025]
-  DISORDERED tid= 4 (u2=1.00,c=0.00): R4_L40=1.111195+-0.000138 kmax=0.6850 kc_lin=0.9256 xi(kmax)=[0.756, 0.75, 0.789, 0.75, 0.691]
-  DISORDERED tid= 5 (u2=2.00,c=0.00): R4_L40=1.111000+-0.000135 kmax=0.6675 kc_lin=1.1034 xi(kmax)=[0.529, 0.541, 0.539, 0.532, 0.335]
-  DISORDERED tid=10 (u2=0.50,c=0.01): R4_L40=1.111062+-0.000136 kmax=0.6850 kc_lin=0.8415 xi(kmax)=[0.966, 0.961, 0.98, 0.98, 0.926]
-  DISORDERED tid=11 (u2=0.50,c=0.05): R4_L40=1.110906+-0.000134 kmax=0.6850 kc_lin=0.8380 xi(kmax)=[0.975, 0.984, 0.949, 0.977, 0.991]
-  DISORDERED tid=12 (u2=0.50,c=0.10): R4_L40=1.111117+-0.000137 kmax=0.6850 kc_lin=0.8399 xi(kmax)=[0.964, 0.969, 0.985, 0.954, 0.969]
-  FIRST-ORD  tid= 6 (u2=-0.25,c=0.00): dM_L40=0.399 [0.5900,0.5923] R4max=1.219 chiMmax=44.9 Chmax=11.1 tau_max=619.5 an:0.687->0.694 A=-0.0000
-  FIRST-ORD  tid= 7 (u2=-0.40,c=0.00): dM_L40=1.641 [0.4681,0.4704] R4max=2.901 chiMmax=6748.0 Chmax=17843.9 tau_max=1975.6 an:0.765->0.889 A=0.0000
-  FIRST-ORD  tid= 8 (u2=-0.60,c=0.00): dM_L40=0.642 [0.5948,0.5971] R4max=4.219 chiMmax=10439.9 Chmax=13535.3 tau_max=1985.0 an:0.801->0.851 A=-0.0000
-  FIRST-ORD  tid= 9 (u2=-0.80,c=0.00): dM_L40=1.117 [0.6097,0.6120] R4max=7.391 chiMmax=26353.0 Chmax=47207.5 tau_max=1989.2 an:0.780->0.881 A=0.0000
-  FIRST-ORD  tid=13 (u2=-0.60,c=0.01): dM_L40=0.878 [0.6404,0.6427] R4max=1.360 chiMmax=17.7 Chmax=19.7 tau_max=1173.7 an:0.737->0.787 A=0.0026
-  FIRST-ORD  tid=14 (u2=-0.60,c=0.05): dM_L40=0.877 [0.6404,0.6427] R4max=1.357 chiMmax=2756.6 Chmax=1646.7 tau_max=1946.3 an:0.737->0.786 A=0.0131
-  FIRST-ORD  tid=15 (u2=-0.60,c=0.10): dM_L40=0.877 [0.6404,0.6427] R4max=1.628 chiMmax=279.8 Chmax=155.6 tau_max=1910.7 an:0.737->0.786 A=0.0262
-  Ordered-phase identity check (task 6, L=40, k=0.59228): chi_sym/(V*M^2) = 1.00169
+  FIN-VOL DIS tid= 0 (u2=0.00,c=0.00): R4_L40=1.110461+-0.000135 kmax=0.6850 kc_lin=0.7019 xi(kmax)=[3.558, 3.596, 3.599, 3.579, 3.591]
+  FIN-VOL DIS tid= 1 (u2=0.00,c=0.00): R4_L40=1.111014+-0.000135 kmax=0.6850 kc_lin=0.7019 xi(kmax)=[3.555, 3.596, 3.587, 3.599, 3.594]
+  FIN-VOL DIS tid= 2 (u2=0.25,c=0.00): R4_L40=1.111120+-0.000137 kmax=0.6850 kc_lin=0.7648 xi(kmax)=[1.407, 1.401, 1.402, 1.402, 1.462]
+  FIN-VOL DIS tid= 3 (u2=0.50,c=0.00): R4_L40=1.111029+-0.000132 kmax=0.6850 kc_lin=0.8250 xi(kmax)=[1.02, 1.032, 1.038, 1.04, 1.025]
+  FIN-VOL DIS tid= 4 (u2=1.00,c=0.00): R4_L40=1.111195+-0.000138 kmax=0.6850 kc_lin=0.9256 xi(kmax)=[0.756, 0.75, 0.789, 0.75, 0.691]
+  FIN-VOL DIS tid= 5 (u2=2.00,c=0.00): R4_L40=1.111000+-0.000135 kmax=0.6675 kc_lin=1.1034 xi(kmax)=[0.529, 0.541, 0.539, 0.532, 0.335]
+  FIN-VOL DIS tid=10 (u2=0.50,c=0.01): R4_L40=1.111062+-0.000136 kmax=0.6850 kc_lin=0.8415 xi(kmax)=[0.966, 0.961, 0.98, 0.98, 0.926]
+  FIN-VOL DIS tid=11 (u2=0.50,c=0.05): R4_L40=1.110906+-0.000134 kmax=0.6850 kc_lin=0.8380 xi(kmax)=[0.975, 0.984, 0.949, 0.977, 0.991]
+  FIN-VOL DIS tid=12 (u2=0.50,c=0.10): R4_L40=1.111117+-0.000137 kmax=0.6850 kc_lin=0.8399 xi(kmax)=[0.964, 0.969, 0.985, 0.954, 0.969]
+  SHARP-JUMP  tid= 6 (u2=-0.25,c=0.00): dM_L40=0.399 [0.5900,0.5923] R4max=1.219 chiMmax=44.9 Chmax=11.1 tau_max=619.5 bim= 0 tau1900= 0 b10= 4 an_loc:0.687->0.694 A=-0.0000
+  SHARP-JUMP  tid= 7 (u2=-0.40,c=0.00): dM_L40=1.641 [0.4681,0.4704] R4max=2.901 chiMmax=6748.0 Chmax=17843.9 tau_max=1975.6 bim= 5 tau1900= 5 b10= 7 an_loc:0.765->0.889 A=0.0000
+  SHARP-JUMP  tid= 8 (u2=-0.60,c=0.00): dM_L40=0.642 [0.5948,0.5971] R4max=4.219 chiMmax=10439.9 Chmax=13535.3 tau_max=1985.0 bim= 7 tau1900= 4 b10=12 an_loc:0.801->0.851 A=-0.0000
+  SHARP-JUMP  tid= 9 (u2=-0.80,c=0.00): dM_L40=1.117 [0.6097,0.6120] R4max=7.391 chiMmax=26353.0 Chmax=47207.5 tau_max=1989.2 bim=14 tau1900=17 b10=21 an_loc:0.780->0.881 A=0.0000
+  SHARP-JUMP  tid=13 (u2=-0.60,c=0.01): dM_L40=0.878 [0.6404,0.6427] R4max=1.360 chiMmax=17.7 Chmax=19.7 tau_max=1173.7 bim= 0 tau1900= 0 b10= 6 an_loc:0.737->0.787 A=0.0026
+  SHARP-JUMP  tid=14 (u2=-0.60,c=0.05): dM_L40=0.877 [0.6404,0.6427] R4max=1.357 chiMmax=2756.6 Chmax=1646.7 tau_max=1946.3 bim= 0 tau1900= 1 b10= 6 an_loc:0.737->0.786 A=0.0131
+  SHARP-JUMP  tid=15 (u2=-0.60,c=0.10): dM_L40=0.877 [0.6404,0.6427] R4max=1.628 chiMmax=279.8 Chmax=155.6 tau_max=1910.7 bim= 1 tau1900= 1 b10= 6 an_loc:0.737->0.786 A=0.0262
+  Bimodality criterion (chi_M>20) flags 4/7 u2<0 tasks: [7, 8, 9, 15] (total=27 chains).
+  High-kappa identity check (task 6, L=40, k=0.59228): chi_sym/(V*M^2) = 1.00169
   O(18) k=0.10 coarse check: rho1=2.4810 (k=0 exact 2.4745), chi_sym=2.9835 (leading HT 2.963).
 
 === TAMPER TESTS ===
@@ -96,6 +101,7 @@ PC-008939 VERIFY | flint=0.9.0 | ctx.dps=120
   [REJECTED] T6_corrupt_shard_sha256: gz SHA-256 mismatch for task 0
   [REJECTED] T7_fake_disordered_R4: Task 0 vs Task 1 R4 inconsistency: mean_z=-7.803, chi2/dof=431.291
   [REJECTED] T8_table_S3_typo_assertion: Table S3 printed 0.54 != true [1/1] = 0.6985
-TAMPER TESTS: 8/8 REJECTED
+  [REJECTED] T9_kappa_MF_sign_error: Hamiltonian mismatch: 1 - 6*k_MF != m_c^2 for task 10
+TAMPER TESTS: 9/9 REJECTED
 
 ALL CHECKS PASSED (EXIT 0).
