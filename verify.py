@@ -764,7 +764,7 @@ def _krawczyk_2d(l0: arb, g0: arb, rad: arb, loops: int, m: arb = arb(3), n: arb
     return k0, k1, Jb
 
 
-def verify_theorem2(mutate_a: bool = False, claim_o18_stable: bool = False) -> Dict[str, object]:
+def verify_theorem2(mutate_a: bool = False, claim_o18_stable: bool = False, omit_o18_l2sq: bool = False) -> Dict[str, object]:
     print("\n=== THEOREM 2: U(3)xU(3) RG, O(18) Instability, & 3-/6-Loop n^+(3, d) ===")
     p3 = _ks_exact_params(Fraction(3), Fraction(3))
     if mutate_a:
@@ -809,7 +809,16 @@ def verify_theorem2(mutate_a: bool = False, claim_o18_stable: bool = False) -> D
     l1 = arb(1) / 26
     l2 = 3 * (3 * N + 14) * l1**2 / 26
     c_b3l = (33 * N**2 + 922 * N + 2960) / 8 + 12 * (5 * N + 22) * z3
-    l3 = (9 * (3 * N + 14) * l1**2 * l2 - c_b3l * l1**4) / (26 * l1)
+    l3_rhs = 9 * (3 * N + 14) * l1**2 * l2 - c_b3l * l1**4
+    if not omit_o18_l2sq:
+        l3_rhs -= (N + 8) * l2**2
+    l3 = l3_rhs / (26 * l1)
+    # Explicit O(eps^2), O(eps^3), O(eps^4) residual checks for beta_lambda(l1*eps + l2*eps^2 + l3*eps^3, 0) = 0
+    res_e2 = -l1 + (N + 8) * l1**2
+    res_e3 = -l2 + 2 * (N + 8) * l1 * l2 - 3 * (3 * N + 14) * l1**3
+    res_e4 = -l3 + (N + 8) * (l2**2 + 2 * l1 * l3) - 9 * (3 * N + 14) * l1**2 * l2 + c_b3l * l1**4
+    assert res_e2.contains(0) and res_e3.contains(0), f"O(18) lower-order residual nonzero: e2={res_e2}, e3={res_e3}"
+    assert res_e4.contains(0), f"O(18) [eps^4] beta_lambda residual nonzero: {res_e4}"
     w1 = -1 + 12 * l1
     w2 = 12 * l2 - (5 * N + 82) * l1**2
     c_b3g = -(13 * N**2 - 368 * N - 3284) / 4 + 48 * (N + 14) * z3
@@ -819,6 +828,7 @@ def verify_theorem2(mutate_a: bool = False, claim_o18_stable: bool = False) -> D
     assert (w1 - frac_to_arb(Fraction(-7, 13))).contains(0) and w1.upper() < 0
     assert (Fraction(4 - 18, 18 + 8) == Fraction(-7, 13))
     assert (w1 + w2).upper() < 0 and (w1 + w2 + w3).upper() < 0
+    print(f"  O(18) l_*(eps) through O(eps^3): l1=1/26, l2=51/4394, l3={arb_interval(l3,10)} ([eps^2..4] beta_lambda residuals contain 0)")
     print(f"  O(18) omega_g series: {arb_interval(w1,8)}*eps + {arb_interval(w2,8)}*eps^2 + {arb_interval(w3,8)}*eps^3")
     print(f"    at eps=1: 1L={arb_interval(w1,6)}, 2L={arb_interval(w1+w2,6)}, 3L={arb_interval(w1+w2+w3,6)} (ALL < 0: u2 strongly relevant!)")
 
@@ -1265,7 +1275,49 @@ def verify_theorem2(mutate_a: bool = False, claim_o18_stable: bool = False) -> D
             out_str.append(f"[{pm}/{pn}]={float(val):.4f} (paper {paper_val:.4f})")
         print(f"  Adzhemyan 6L {label:7s} Pade: " + ", ".join(out_str))
 
+    # Independent jet cross-check of O(18) l_*(eps) and omega_g(eps) directly through _ks_betas_arb mod eps^5
+    class _GJetDual:
+        def __init__(self, v: _Jet, d: _Jet):
+            self.v = v; self.d = d
+        def _w(self, o):
+            return (o.v, o.d) if isinstance(o, _GJetDual) else (o, _Jet([arb(0)] * K_JET))
+        def __add__(self, o):
+            v, d = self._w(o); return _GJetDual(self.v + v, self.d + d)
+        def __radd__(self, o): return self.__add__(o)
+        def __sub__(self, o):
+            v, d = self._w(o); return _GJetDual(self.v - v, self.d - d)
+        def __rsub__(self, o):
+            v, d = self._w(o); return _GJetDual(v - self.v, d - self.d)
+        def __neg__(self): return _GJetDual(-self.v, -self.d)
+        def __mul__(self, o):
+            v, d = self._w(o); return _GJetDual(self.v * v, self.v * d + self.d * v)
+        def __rmul__(self, o): return self.__mul__(o)
+        def __truediv__(self, o):
+            v, d = self._w(o); return _GJetDual(self.v / v, (self.d * v - self.v * d) / (v * v))
+        def __pow__(self, p: int):
+            if p == 2: return _GJetDual(self.v**2, 2 * self.v * self.d)
+            if p == 3: return _GJetDual(self.v**3, 3 * self.v**2 * self.d)
+            if p == 4: return _GJetDual(self.v**4, 4 * self.v**3 * self.d)
+            raise ValueError(p)
+
+    o18_lj = _Jet([arb(0), l1, l2, l3, arb(0)])
+    o18_gj0 = _Jet([arb(0)] * K_JET)
+    o18_mj = _Jet(_j_const(arb(3)))
+    o18_bl_j, o18_bg_j = _ks_betas_arb(
+        _GJetDual(o18_lj, o18_gj0),
+        _GJetDual(o18_gj0, _Jet(_j_const(arb(1)))),
+        _GJetDual(o18_mj, o18_gj0),
+        _GJetDual(o18_mj, o18_gj0),
+        3,
+        _GJetDual(eps_j, o18_gj0),
+    )
+    for k_ord in range(K_JET):
+        assert o18_bl_j.v.c[k_ord].contains(0), f"O(18) _ks_betas_arb [eps^{k_ord}] beta_lambda != 0: {o18_bl_j.v.c[k_ord]}"
+    assert (o18_bg_j.d.c[1] - w1).contains(0) and (o18_bg_j.d.c[2] - w2).contains(0) and (o18_bg_j.d.c[3] - w3).contains(0)
+
     return {
+        "o18_l3": arb_interval(l3, 10),
+        "o18_omega_g_eps3": arb_interval(w3, 10),
         "o18_omega_g_1L": arb_interval(w1, 10),
         "o18_omega_g_2L": arb_interval(w1 + w2, 10),
         "o18_omega_g_3L": arb_interval(w1 + w2 + w3, 10),
@@ -1595,10 +1647,33 @@ def verify_theorem5(
     pkg_dir: str,
     tamper_gz_sha: bool = False,
     tamper_r4: bool = False,
+    tamper_solver_sha: bool = False,
 ) -> Dict[str, object]:
     print("\n=== THEOREM 5: Wave-5 (16/16 Shards, 15,360 MC Runs) Forensic Audit ===")
+    import re as _re
+    solver_path = os.path.join(pkg_dir, "solve.cpp")
+    assert os.path.isfile(solver_path), f"Missing solve.cpp in package: {solver_path}"
+    solver_bytes = open(solver_path, "rb").read()
+    if tamper_solver_sha:
+        solver_bytes = solver_bytes[:-1] + bytes([solver_bytes[-1] ^ 0xFF])
+    solver_sha = hashlib.sha256(solver_bytes).hexdigest()
+    assert solver_sha == SOLVER_CPP_SHA256, f"solve.cpp SHA-256 mismatch: {solver_sha}"
+    assert len(solver_bytes) == SOLVER_CPP_BYTES, f"solve.cpp byte-count mismatch: {len(solver_bytes)}"
+    solver_txt = solver_bytes.decode("utf-8")
+    m_solver_priv = _re.search(PRIVATE_KEY_RE_SRC, solver_txt)
+    assert m_solver_priv is None, f"Private pattern {m_solver_priv.group(0)} found in solve.cpp"
+    for snippet in [
+        "uint64_t seed = seed_base + static_cast<uint64_t>(task_id) * 1000003ULL + i * 7919ULL;",
+        "uint64_t seed = seed_base + 50000000ULL",
+        "+ static_cast<uint64_t>(task_id) * 1000003ULL",
+        "+ static_cast<uint64_t>(L) * 10007ULL",
+        "+ static_cast<uint64_t>(j) * 7919ULL",
+        "+ static_cast<uint64_t>(ir) * 104729ULL;",
+    ]:
+        assert snippet in solver_txt, f"Expected RNG seed formula missing from solve.cpp: {snippet}"
+    print(f"  Solver integrity: solve.cpp SHA-256 exact ({len(solver_bytes)} B, {solver_sha}), 0 private tokens, seed formulas matched.")
     n_seeds = _verify_rng_disjointness()
-    print(f"  RNG seed disjointness: {n_seeds}/{n_seeds} unique seeds across all 16 tasks (0 collisions).")
+    print(f"  RNG seed disjointness: {n_seeds}/{n_seeds} unique seeds across all 16 tasks (0 collisions; Wave-5 launch --seed=89390001+tid*1000003).")
 
     datasets = {}
     tot_coarse = 0
@@ -1804,7 +1879,7 @@ def verify_theorem5(
 
 
 # ==============================================================================
-# Tamper tests (9/9 must be rejected)
+# Tamper tests (11/11 must be rejected)
 # ==============================================================================
 
 def run_tamper_tests(pkg_dir: str) -> None:
@@ -1854,7 +1929,13 @@ def run_tamper_tests(pkg_dir: str) -> None:
     # T9: Wrong sign in Theorem 1 mass-to-hopping conversion k_MF = (1 + m_c^2)/6
     expect_fail("T9_kappa_MF_sign_error", lambda: verify_theorem1(wrong_k_mf_sign=True))
 
-    print(f"TAMPER TESTS: {len(tests)}/9 REJECTED")
+    # T10: Corrupt 1 byte in solve.cpp (SHA-256 mismatch)
+    expect_fail("T10_corrupt_solver_cpp_sha256", lambda: verify_theorem5(pkg_dir, tamper_solver_sha=True))
+
+    # T11: Omit -(N+8)*l2^2 term when solving [eps^4] beta_lambda(l, 0) = 0 for l3
+    expect_fail("T11_o18_eps4_omitted_l2sq", lambda: verify_theorem2(omit_o18_l2sq=True))
+
+    print(f"TAMPER TESTS: {len(tests)}/11 REJECTED")
 
 
 def main() -> int:

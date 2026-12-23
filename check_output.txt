@@ -16,8 +16,9 @@ PC-008939 VERIFY | flint=0.9.0 | ctx.dps=120
   Explicit 18-dim basis check: a=96/25, b=8/5, euhu=440/51, eufvhv=16/3, Acal=256/625, c=-1596/125 (sparse nz=2664, ALL MATCH <1e-9).
   1-loop U(3)xU(3) anisotropic U_+- pair: R_33=-48 < 0 (Gaussian (0,0) and O(18) (1/26,0) remain real);
     complex FP: l=1/20 + i/(20 sqrt3) = [0.04999999, 0.05000001] + i[0.02886751, 0.02886752], g=[0.08333333, 0.08333334] - i[0.07216878, 0.07216879]
-  O(18) omega_g series: [-0.53846154, -0.53846153]*eps + [-0.11515704, -0.11515703]*eps^2 + [0.01688649, 0.01688650]*eps^3
-    at eps=1: 1L=[-0.538462, -0.538461], 2L=[-0.653619, -0.653618], 3L=[-0.636733, -0.636732] (ALL < 0: u2 strongly relevant!)
+  O(18) l_*(eps) through O(eps^3): l1=1/26, l2=51/4394, l3=[-0.0048040460, -0.0048040459] ([eps^2..4] beta_lambda residuals contain 0)
+  O(18) omega_g series: [-0.53846154, -0.53846153]*eps + [-0.11515704, -0.11515703]*eps^2 + [-0.02514500, -0.02514499]*eps^3
+    at eps=1: 1L=[-0.538462, -0.538461], 2L=[-0.653619, -0.653618], 3L=[-0.678764, -0.678763] (ALL < 0: u2 strongly relevant!)
   Complete R^2 root count (2L, eps=1): O(18) deg=2 (0 real), Res_g deg=6 (2 aniso real) => 2 nontrivial real FPs
   Complete R^2 root count (3L, eps=1): O(18) deg=3 (1 real), Res_g deg=12 (2 aniso real) => 3 nontrivial real FPs
   Naive 2L FP: l=[0.0143656, 0.0143657] g=[0.1482360, 0.1482361] margin=[-0.012582, -0.012581] eigs=real [-2.805989, -2.805988], [1.145156, 1.145157]
@@ -66,7 +67,8 @@ PC-008939 VERIFY | flint=0.9.0 | ctx.dps=120
   KS 2023 1/n extrapolated to m=n=3 (uncontrolled): U+ (dPhi=[0.567547, 0.567548], dS=[1.459620, 1.459621]), U- (dPhi=[0.560042, 0.560043])
 
 === THEOREM 5: Wave-5 (16/16 Shards, 15,360 MC Runs) Forensic Audit ===
-  RNG seed disjointness: 15360/15360 unique seeds across all 16 tasks (0 collisions).
+  Solver integrity: solve.cpp SHA-256 exact (32674 B, 6999eee3aaa29265f004d93015642f491ff63449a99df8a6343fedab5dd5b41d), 0 private tokens, seed formulas matched.
+  RNG seed disjointness: 15360/15360 unique seeds across all 16 tasks (0 collisions; Wave-5 launch --seed=89390001+tid*1000003).
   Archive integrity: 16/16 shards SHA-256 exact (raw=15425748 B, gz=4117411 B, ratio=3.75x), 0 private tokens.
   Records: coarse=1024, production=14336, non-finite=0, accept=[0.3212, 0.4627].
   Sampling diagnostics: tau_int>=1900: 28, bin<10*tau: 62, bin<2*tau: 0, bimodal(chiM>20): 27, max_valley_supp=1433.5x (tid=8,L=12,k=0.588061956,peaks=(2867,2993)@3,28,valley=2).
@@ -102,6 +104,8 @@ PC-008939 VERIFY | flint=0.9.0 | ctx.dps=120
   [REJECTED] T7_fake_disordered_R4: Task 0 vs Task 1 R4 inconsistency: mean_z=-7.803, chi2/dof=431.291
   [REJECTED] T8_table_S3_typo_assertion: Table S3 printed 0.54 != true [1/1] = 0.6985
   [REJECTED] T9_kappa_MF_sign_error: Hamiltonian mismatch: 1 - 6*k_MF != m_c^2 for task 10
-TAMPER TESTS: 9/9 REJECTED
+  [REJECTED] T10_corrupt_solver_cpp_sha256: solve.cpp SHA-256 mismatch: 75d2b18b6711152b506b4d357be2b9633a8c469e491acdc781de
+  [REJECTED] T11_o18_eps4_omitted_l2sq: O(18) [eps^4] beta_lambda residual nonzero: [0.003502624611829471603289046655875
+TAMPER TESTS: 11/11 REJECTED
 
 ALL CHECKS PASSED (EXIT 0).

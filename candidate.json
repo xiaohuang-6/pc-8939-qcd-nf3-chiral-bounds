@@ -3,7 +3,7 @@
   "problem_number": 8939,
   "title": "Certified LGW/RG obstructions, (2+epsilon)D Pade-Borel verification, conditional scaling predictions, and 15,360-run lattice-MC audit for three-flavor QCD chiral criticality (partial result)",
   "claim_type": "partial_result",
-  "which_open_part": "Establishes (1) Theorem 1: sharp singular-value anisotropy bounds 1/3 <= rho_2/rho_1^2 <= 1 (refuting the solver README u_2<0 isotropic label), conditioned determinant bound |det Phi + det Phi^dag| <= 2 rho_1^(3/2) f(r) with f(1)=0, coercivity for all 16 task couplings, Wishart (3/5, 2/3) and Gaussian Binder (10/9) benchmarks, and 120-digit flint.arb global mean-field first-order coexistence enclosures for tasks 10-15 (v_6=0.01, kappa_MF=(1-m_c^2)/6 verified against 1-6*kappa_MF=m_c^2 and proved globally minimal across all C^{3x3} singular-value shapes); (2) Theorem 2: explicit 18-dimensional basis verification of all six Kousvos-Stergiou (2023) U(3)xU(3) invariants (a=96/25, b=8/5, e^u h_u=440/51, e^u f_u^v h_v=16/3, Acal=256/625, c=-1596/125), exact 1-loop complex-FP proof restricted to the anisotropic U_+- pair (R_nn = 8(3-n^2) < 0 for n>=2; Gaussian and unstable O(18) remain real), 1/2/3-loop O(18) instability (omega_g = -7/13 at 1L, [-0.636733, -0.636732] at 3L), exact Sylvester-resultant R^2 root count (2 nontrivial real FPs at 2L, 3 at 3L) and Krawczyk-certified classification of all five naive unresummed 2L/3L real FPs at eps=1 (none both IR-stable and bounded below), exact formal power-series (jet mod eps^5) implicit Taylor-coefficient calculation of n_2^+(3) in [6.556555724988, 6.556555724989], and replication of Adzhemyan et al. (2022) 6-loop Pade tables (n^+(3,3) = 7.230(22) > 3); (3) Theorem 3: exact Glasser-Zucker Watson integral I_W in [0.505462019717326006, 0.505462019717326007], large-N (0.704655) and Hartree (0.737675) O(18) kappa_c strictly above scan ceiling 0.685, and exact kappa=0 single-site <phi^2> in [2.4744576793, 2.4744576794]; (4) Theorem 4: certified flint.arb partial-fraction Borel-Laplace verification of arXiv:2603.09977 Delta_E(1) (Nf=2..5) and Delta_U(1) (Nf=2..7), uncovering the Table S3 copy-paste typo (0.54/0.64/0.67 printed instead of 0.69847/0.73093/0.74147), conditional 3D SU(3)_0 hyperscaling intervals, and (Nc=3,Nf=3) free-fermion anomalon obstruction; and (5) Theorem 5: full audit of solve.cpp (SHA-256 6999eee3...b41d) and all 16 gzipped Wave-5 shards (1,024 coarse + 14,336 production runs, 15.43 MB raw -> 4.12 MB gzip-9, 15,360/15,360 unique seeds, 0 non-finite, 0 private tokens), with finite-volume inference (L<=40) that all 9 u_2>=0 scans stayed in the disordered regime (R_4 ~ 10/9, finite xi, kc_lin > kmax) and task-specific finite-volume evidence of sharp changes and local anisotropy (not established thermodynamic first-order transitions or global rank) across the 7 u_2<0 tasks with severe non-ergodicity (28 chains tau_int>=1900, 62 chains bin<10*tau, 27 bimodal histograms across only 4/7 tasks: 7, 8, 9, 15). Does NOT prove existence of a 3D SU(3)_0 conformal manifold or determine the true continuum massless N_f=3 QCD universality class.",
+  "which_open_part": "Establishes (1) Theorem 1: sharp singular-value anisotropy bounds 1/3 <= rho_2/rho_1^2 <= 1 (refuting the solver README u_2<0 isotropic label), conditioned determinant bound |det Phi + det Phi^dag| <= 2 rho_1^(3/2) f(r) with f(1)=0, coercivity for all 16 task couplings, Wishart (3/5, 2/3) and Gaussian Binder (10/9) benchmarks, and 120-digit flint.arb global mean-field first-order coexistence enclosures for tasks 10-15 (v_6=0.01, kappa_MF=(1-m_c^2)/6 verified against 1-6*kappa_MF=m_c^2 and proved globally minimal across all C^{3x3} singular-value shapes); (2) Theorem 2: explicit 18-dimensional basis verification of all six Kousvos-Stergiou (2023) U(3)xU(3) invariants (a=96/25, b=8/5, e^u h_u=440/51, e^u f_u^v h_v=16/3, Acal=256/625, c=-1596/125), exact 1-loop complex-FP proof restricted to the anisotropic U_+- pair (R_nn = 8(3-n^2) < 0 for n>=2; Gaussian and unstable O(18) remain real), 1/2/3-loop O(18) instability (l_3 in [-0.0048040460, -0.0048040459] with [eps^2..4] beta_lambda residuals verified, omega_g = -7/13 at 1L, omega_g^(3) in [-0.02514500, -0.02514499], [-0.678764, -0.678763] at 3L), exact Sylvester-resultant R^2 root count (2 nontrivial real FPs at 2L, 3 at 3L) and Krawczyk-certified classification of all five naive unresummed 2L/3L real FPs at eps=1 (none both IR-stable and bounded below), exact formal power-series (jet mod eps^5) implicit Taylor-coefficient calculation of n_2^+(3) in [6.556555724988, 6.556555724989], and replication of Adzhemyan et al. (2022) 6-loop Pade tables (n^+(3,3) = 7.230(22) > 3); (3) Theorem 3: exact Glasser-Zucker Watson integral I_W in [0.505462019717326006, 0.505462019717326007], large-N (0.704655) and Hartree (0.737675) O(18) kappa_c strictly above scan ceiling 0.685, and exact kappa=0 single-site <phi^2> in [2.4744576793, 2.4744576794]; (4) Theorem 4: certified flint.arb partial-fraction Borel-Laplace verification of arXiv:2603.09977 Delta_E(1) (Nf=2..5) and Delta_U(1) (Nf=2..7), uncovering the Table S3 copy-paste typo (0.54/0.64/0.67 printed instead of 0.69847/0.73093/0.74147), conditional 3D SU(3)_0 hyperscaling intervals, and (Nc=3,Nf=3) free-fermion anomalon obstruction; and (5) Theorem 5: full audit of solve.cpp (included at repo root and verified on disk: 32,674 B, SHA-256 6999eee3...b41d, 0 private tokens, seed formulas matched) and all 16 gzipped Wave-5 shards (1,024 coarse + 14,336 production runs, 15.43 MB raw -> 4.12 MB gzip-9, 15,360/15,360 unique seeds, 0 non-finite, 0 private tokens), with finite-volume inference (L<=40) that all 9 u_2>=0 scans stayed in the disordered regime (R_4 ~ 10/9, finite xi, kc_lin > kmax) and task-specific finite-volume evidence of sharp changes and local anisotropy (not established thermodynamic first-order transitions or global rank) across the 7 u_2<0 tasks with severe non-ergodicity (28 chains tau_int>=1900, 62 chains bin<10*tau, 27 bimodal histograms across only 4/7 tasks: 7, 8, 9, 15). Does NOT prove existence of a 3D SU(3)_0 conformal manifold or determine the true continuum massless N_f=3 QCD universality class.",
   "main_results": {
     "theorem1_lgw_invariants_and_mf": {
       "anisotropy_bounds": "[1/3, 1]",
@@ -36,9 +36,12 @@
       "one_loop_lambda_plus_im": "[0.02886751, 0.02886752]",
       "one_loop_g_plus_re": "[0.08333333, 0.08333334]",
       "one_loop_g_plus_im": "[-0.07216879, -0.07216878]",
+      "o18_l3": "[-0.0048040460, -0.0048040459]",
+      "o18_omega_g_eps3": "[-0.02514500, -0.02514499]",
+      "o18_beta_lambda_eps4_residual_zero": true,
       "o18_omega_g_1L": "[-0.538462, -0.538461]",
       "o18_omega_g_2L": "[-0.653619, -0.653618]",
-      "o18_omega_g_3L": "[-0.636733, -0.636732]",
+      "o18_omega_g_3L": "[-0.678764, -0.678763]",
       "n0_plus_3": "[28.8564064605, 28.8564064606]",
       "n1_plus_3": "[-30.0832757826, -30.0832757825]",
       "n2_plus_3_3L": "[6.556555724988, 6.556555724989]",
@@ -74,6 +77,8 @@
     },
     "theorem5_wave5_audit": {
       "solver_cpp_sha256": "6999eee3aaa29265f004d93015642f491ff63449a99df8a6343fedab5dd5b41d",
+      "solver_cpp_bytes": 32674,
+      "solver_cpp_included": true,
       "tasks": 16,
       "unique_seeds": 15360,
       "coarse_runs": 1024,
@@ -110,7 +115,7 @@
         14,
         15
       ],
-      "tamper_tests_rejected": "9/9"
+      "tamper_tests_rejected": "11/11"
     }
   },
   "honest_limits": [
@@ -263,6 +268,7 @@
     "check_output.txt",
     "log.md",
     "candidate.json",
+    "solve.cpp",
     "data/results_0.json.gz",
     "data/results_1.json.gz",
     "data/results_2.json.gz",
